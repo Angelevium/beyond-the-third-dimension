@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond the Third Dimension — Angelevium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Montserrat:wght@500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B1F1A; --lime:#D9F56B; --teal:#2EE6B8; --cream:#F2EBDD; --sky:#8fd3ff; --rose:#ff9bb3;
+  --muted:rgba(242,235,221,.64); --line:rgba(217,245,107,.28); --card:rgba(217,245,107,.045);
+  --mint:color-mix(in srgb,var(--lime) 50%,var(--teal));
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --head:'Montserrat','Segoe UI',Arial,sans-serif;
+  --fa:'Vazirmatn','Tahoma','Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#061310;overflow:hidden;color:var(--cream);font-family:Inter,'Vazirmatn',system-ui,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+#deck{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:var(--bg);overflow:hidden;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center center;box-shadow:0 0 90px rgba(46,230,184,.10);user-select:none;-webkit-user-select:none}
+#bgc{position:absolute;left:0;top:0;width:1280px;height:720px;opacity:.85}
+.glow{position:absolute;width:900px;height:900px;border-radius:50%;filter:blur(90px);pointer-events:none}
+.g1{left:-320px;top:-400px;background:radial-gradient(circle,var(--teal),transparent 65%);opacity:.24;animation:drift1 18s ease-in-out infinite alternate}
+.g2{right:-380px;bottom:-480px;background:radial-gradient(circle,var(--lime),transparent 65%);opacity:.15;animation:drift2 22s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(170px,120px)}} @keyframes drift2{to{transform:translate(-210px,-90px)}}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(217,245,107,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(217,245,107,.045) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 15%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 50%,#000 15%,transparent 75%);pointer-events:none}
+/* slides + entrance system */
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+.slide.active{opacity:1;visibility:visible;transition:opacity .45s ease .08s,visibility 0s}
+.a{opacity:0;transform:translateY(22px)} .a.l{transform:translateX(-40px)} .a.r{transform:translateX(40px)} .a.z{transform:scale(.88)}
+.slide.active .a,.slide.leaving .a{opacity:1;transform:none}
+.slide.active .a{transition:opacity .7s var(--d,0s) ease,transform .85s var(--d,0s) var(--ease)}
+.rv{display:block;overflow:hidden;padding-bottom:.08em} .rv>span{display:block;transform:translateY(108%)}
+.slide.active .rv>span,.slide.leaving .rv>span{transform:none}
+.slide.active .rv>span{transition:transform .95s var(--d,0s) var(--ease)}
+.rule{height:2px;background:linear-gradient(90deg,var(--lime),var(--teal) 55%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--lime) 50%,transparent)}
+.rule.a{opacity:1;transform:scaleX(0);transform-origin:left}
+.slide.active .rule.a,.slide.leaving .rule.a{transform:scaleX(1)}
+.slide.active .rule.a{transition:transform 1s var(--d,.3s) var(--ease)}
+/* typography */
+.eyebrow{font:500 12.5px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--teal)}
+.title{font:800 38px/1.04 var(--head);letter-spacing:-.01em;text-transform:uppercase;margin-top:8px}
+.title em{font-style:normal;background:linear-gradient(90deg,var(--lime),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hd{position:absolute;left:80px;right:80px;top:40px;display:flex;justify-content:space-between;align-items:flex-end;gap:30px}
+.hdr{position:absolute;left:80px;right:80px;top:126px}
+.fa{font-family:var(--fa);direction:rtl;text-align:right;line-height:1.75}
+.hd .fa{font-size:15.5px;color:var(--muted);max-width:430px;line-height:1.6;padding-bottom:4px}
+.body{position:absolute;left:80px;right:80px;top:146px;bottom:62px}
+.lab{display:grid;grid-template-columns:350px 1fr;gap:20px;height:100%}
+.lab.w4{grid-template-columns:400px 1fr}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--card);position:relative;overflow:hidden}
+.pad{padding:16px 18px}
+.cvw{position:relative;min-height:0}
+.cvw canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0}
+.sp{flex:1}
+/* controls */
+.cl{display:flex;justify-content:space-between;align-items:baseline;font:500 11.5px var(--mono);letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+.cl b{font:700 12.5px var(--mono);color:var(--lime)}
+.cl .nm{color:var(--cream)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;background:transparent;direction:ltr;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:3px;background:linear-gradient(90deg,var(--teal),var(--lime));opacity:.55}
+input[type=range]::-moz-range-track{height:4px;border-radius:3px;background:linear-gradient(90deg,var(--teal),var(--lime));opacity:.55}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--lime);border:2px solid #0B1F1A;margin-top:-5.5px;box-shadow:0 0 0 2px var(--lime),0 0 10px var(--lime)}
+input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--lime);border:2px solid #0B1F1A;box-shadow:0 0 0 2px var(--lime)}
+.g2c{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;direction:ltr}
+.g3c{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 12px;direction:ltr}
+.btns{display:flex;flex-wrap:wrap;gap:7px;direction:ltr}
+.btn{font:600 11.5px var(--mono);letter-spacing:.04em;padding:7px 11px;border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--cream);border-radius:9px;cursor:pointer;transition:.18s}
+.btn:hover{border-color:var(--lime)} .btn.on{background:var(--lime);color:#0B1F1A;border-color:var(--lime)}
+.btn.sm{padding:5px 9px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:ltr}
+.stats.c2{grid-template-columns:1fr 1fr}
+.st{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:rgba(0,0,0,.16)}
+.st span{display:block;font:500 9.5px var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.st b{font:700 15px var(--mono);color:var(--lime)}
+.eq{font:500 12.5px/1.65 var(--mono);background:rgba(0,0,0,.25);border-left:3px solid var(--teal);padding:9px 12px;border-radius:8px;direction:ltr;text-align:left;color:var(--cream);white-space:pre-line}
+.nb{font:400 13px/1.75 var(--fa);direction:rtl;text-align:right;color:var(--muted)}
+.nb b{color:var(--lime);font-weight:600}
+.nb .en{font-family:Inter,sans-serif;direction:ltr;unicode-bidi:isolate;color:var(--cream)}
+.tag{font:500 10.5px var(--mono);letter-spacing:.2em;color:var(--teal);text-transform:uppercase}
+.ov{position:absolute;left:12px;top:10px;display:flex;gap:6px;z-index:2}
+.cap{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:500 11px var(--mono);letter-spacing:.14em;color:var(--muted);pointer-events:none}
+/* footer */
+#ft{position:absolute;left:80px;right:80px;bottom:22px;display:flex;align-items:center;gap:12px;font:500 12px var(--mono);letter-spacing:.16em;color:var(--muted);z-index:5}
+#ft::before{content:'';position:absolute;left:0;right:0;top:-12px;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+#ft .hdl{color:var(--cream);opacity:.9} #ft #num{margin-left:auto}
+#bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(242,235,221,.06);z-index:5}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--lime));box-shadow:0 0 12px var(--lime);transition:width .6s var(--ease)}
+/* logo */
+.logo{display:inline-block;line-height:0;flex:none} .logo svg{width:100%;height:100%;display:block}
+.logo.xl{width:150px;height:150px;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--lime) 55%,transparent))}
+.logo.md{width:84px;height:84px;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--lime) 55%,transparent))}
+.logo.sm{width:22px;height:22px;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--lime) 60%,transparent))}
+/* chrome */
+#ui{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px;z-index:50;opacity:0;transition:.3s}
+body:hover #ui,body.pin #ui{opacity:1}
+#ui button{font:600 12px var(--mono);padding:8px 13px;border-radius:10px;border:1px solid var(--line);background:rgba(8,24,20,.92);color:var(--cream);cursor:pointer}
+#ui button:hover,#ui button.on{background:var(--lime);color:#0B1F1A}
+#ui input{width:90px;align-self:center;accent-color:var(--lime)}
+#ui button{white-space:nowrap}
+#hint{white-space:nowrap;position:fixed;left:50%;top:10px;transform:translateX(-50%);font:500 11px var(--mono);letter-spacing:.1em;color:var(--muted);background:rgba(8,24,20,.85);border:1px solid var(--line);border-radius:20px;padding:6px 14px;z-index:50;opacity:0;transition:.3s;pointer-events:none}
+body:hover #hint{opacity:.9}
+#notes{position:fixed;right:14px;bottom:56px;width:min(420px,90vw);background:rgba(8,24,20,.96);border:1px solid var(--line);border-radius:14px;padding:14px 16px;z-index:60;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#notes[hidden]{display:none}
+#nh{font:600 11px var(--mono);letter-spacing:.12em;color:var(--teal);margin-bottom:8px}
+#nbody{font:400 14px/1.8 var(--fa);direction:rtl;text-align:right;color:var(--cream)}
+/* ---- slide specials ---- */
+.h1{font:800 58px/1.03 var(--head);text-transform:uppercase;margin:14px 0 14px;letter-spacing:-.01em}
+.h1 .rv:last-child>span{background:linear-gradient(90deg,var(--lime),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nm{font:700 28px var(--head)} .un{font:500 14px var(--mono);color:var(--teal);letter-spacing:.1em;margin-top:5px}
+.pres{display:flex;align-items:center;gap:18px;margin-top:30px}
+.float{animation:floaty 6s ease-in-out infinite} @keyframes floaty{50%{transform:translateY(-10px) rotate(2deg)}}
+.chaps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;height:100%}
+.chap{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:20px 22px;cursor:pointer;position:relative;overflow:hidden;transition:.25s;display:flex;flex-direction:column}
+.chap::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 15% 0%,color-mix(in srgb,var(--c,var(--lime)) 18%,transparent),transparent 60%);pointer-events:none}
+.chap:hover{transform:translateY(-4px);border-color:var(--c,var(--lime))}
+.chap .n{font:800 40px var(--head);color:var(--c,var(--lime));opacity:.9;line-height:1}
+.chap h3{font:700 19px/1.15 var(--head);text-transform:uppercase;margin:12px 0 8px;position:relative}
+.chap p{font:400 13.5px/1.7 var(--fa);direction:rtl;text-align:right;color:var(--muted);position:relative}
+.chap .sl{margin-top:auto;font:500 11px var(--mono);letter-spacing:.14em;color:var(--c,var(--teal));position:relative}
+/* timeline */
+#tlw{position:relative;height:120px;margin:6px 0 0}
+#tlw::before{content:'';position:absolute;left:0;right:0;top:52px;height:2px;background:linear-gradient(90deg,var(--lime),var(--teal) 60%,transparent)}
+.dot{position:absolute;top:44px;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:2px solid var(--teal);background:var(--bg);cursor:pointer;transition:.2s}
+.dot:hover{transform:scale(1.25)} .dot.on{background:var(--lime);border-color:var(--lime);box-shadow:0 0 16px var(--lime);transform:scale(1.35)}
+.dot span{position:absolute;left:50%;transform:translateX(-50%);top:-26px;font:600 11px var(--mono);color:var(--muted);white-space:nowrap}
+.dot.on span{color:var(--lime)}
+.dot i{position:absolute;left:50%;transform:translateX(-50%);top:26px;font:500 9.5px var(--mono);color:var(--muted);font-style:normal;white-space:nowrap;opacity:.8}
+#tlD{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start;min-height:0}
+#tlYear{font:800 76px/1 var(--head);background:linear-gradient(90deg,var(--lime),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+#tlWho{font:600 13px var(--mono);color:var(--teal);letter-spacing:.12em;margin-top:8px;text-transform:uppercase}
+#tlTitle{font:700 22px/1.2 var(--head);margin-bottom:10px}
+#tlEn{font:400 14.5px/1.65 Inter,sans-serif;color:var(--cream);margin-bottom:10px}
+#tlFa{font:400 14.5px/1.8 var(--fa);direction:rtl;text-align:right;color:var(--muted)}
+/* voices */
+.vgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;align-content:start}
+.vc{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 13px;cursor:pointer;transition:.2s;display:flex;gap:11px;align-items:center}
+.vc:hover{border-color:var(--lime)} .vc.on{background:color-mix(in srgb,var(--lime) 14%,transparent);border-color:var(--lime)}
+.vc .av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font:800 14px var(--head);color:#0B1F1A;background:linear-gradient(135deg,var(--teal),var(--lime))}
+.vc .t{font:700 13.5px/1.15 var(--head)} .vc .y{font:500 10.5px var(--mono);color:var(--muted);margin-top:3px}
+.vdet{display:flex;flex-direction:column;gap:9px;height:100%;overflow:hidden}
+.vdet h3{font:800 25px/1.1 var(--head);text-transform:uppercase}
+.vdet .yr{font:500 12px var(--mono);color:var(--teal);letter-spacing:.1em}
+.vdet .role{font:600 13px Inter;color:var(--lime)}
+.vdet .en{font:400 14px/1.6 Inter,sans-serif;color:var(--cream)}
+.vdet .fa2{font:400 14px/1.85 var(--fa);direction:rtl;text-align:right;color:var(--muted)}
+.vdet .q{font:italic 400 15px/1.55 Georgia,'Times New Roman',serif;color:var(--lime);border-left:3px solid var(--lime);padding:4px 0 4px 12px}
+.vdet .src{font:500 10.5px var(--mono);color:var(--muted);letter-spacing:.04em;margin-top:auto}
+.vdet .badge{display:inline-block;font:600 10px var(--mono);letter-spacing:.12em;padding:3px 8px;border-radius:20px;border:1px solid var(--teal);color:var(--teal);margin-left:8px}
+/* flip cards */
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;height:100%}
+.flip{perspective:900px;cursor:pointer}
+.flip>div{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s var(--ease)}
+.flip.on>div{transform:rotateY(180deg)}
+.flip .ff,.flip .fb{position:absolute;inset:0;border-radius:16px;border:1px solid var(--line);padding:18px 20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column}
+.flip .ff{background:var(--card)} .flip .fb{background:color-mix(in srgb,var(--teal) 13%,#0B1F1A);transform:rotateY(180deg);border-color:var(--teal)}
+.flip .mk{font:700 10.5px var(--mono);letter-spacing:.2em;color:#ff8f8f} .flip .fb .mk{color:var(--lime)}
+.flip h4{font:700 17px/1.25 var(--head);margin:10px 0 8px}
+.flip p{font:400 13px/1.75 var(--fa);direction:rtl;text-align:right;color:var(--muted)}
+.flip .fb p{color:var(--cream)}
+.flip .hintx{margin-top:auto;font:500 10px var(--mono);letter-spacing:.14em;color:var(--teal)}
+/* summary + refs */
+.sums{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;height:100%}
+.sm{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.sm .f{font:600 14px/1.55 var(--mono);color:var(--lime);background:rgba(0,0,0,.22);border-radius:8px;padding:9px 11px;direction:ltr;text-align:left;white-space:pre-line}
+.sm h4{font:700 14px var(--head);text-transform:uppercase;color:var(--teal)}
+.sm p{font:400 13px/1.7 var(--fa);direction:rtl;text-align:right;color:var(--muted)}
+.refs{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;margin-top:6px}
+.ri{padding:6px 0;border-bottom:1px solid rgba(217,245,107,.12)}
+.ri .ra{font:600 12px var(--head);color:var(--lime)} .ri .rt{font:400 12px/1.4 Inter;color:var(--muted)}
+.tl9{position:absolute;left:80px;top:80px}
+.ty{font:800 70px/1 var(--head);text-transform:uppercase;margin:12px 0 16px}
+.ty .rv:last-child>span{background:linear-gradient(90deg,var(--lime),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+table.t{border-collapse:collapse;width:100%;font:500 12px var(--mono)}
+table.t th,table.t td{padding:5px 8px;border-bottom:1px solid rgba(217,245,107,.14);text-align:right}
+table.t th{color:var(--teal);font-weight:600;letter-spacing:.06em} table.t td:first-child,table.t th:first-child{text-align:left}
+table.t tr.hl td{color:var(--lime);background:rgba(217,245,107,.07)}
+</style>
+</head>
+<body>
+<div id="deck">
+  <canvas id="bgc" width="1280" height="720"></canvas>
+  <div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div>
+
+  <section class="slide" id="s1">
+    <div class="a z" style="--d:.2s;position:absolute;left:60px;top:150px;width:400px;height:400px"><canvas id="c1" style="width:100%;height:100%;display:block"></canvas></div>
+    <div style="position:absolute;left:490px;top:150px;right:60px">
+      <div class="eyebrow a" style="--d:.3s">Mathematics · Physics · Geometry</div>
+      <h1 class="h1"><span class="rv"><span style="--d:.45s">Beyond the</span></span><span class="rv"><span style="--d:.6s">Third Dimension</span></span></h1>
+      <div class="fa a" style="--d:.9s;font-size:21px;color:var(--cream)">فراتر از بُعد سوم: هندسه، جبر خطی و فیزیکِ فضاهای چندبعدی</div>
+      <div class="rule a" style="--d:1s;margin-top:18px"></div>
+      <div class="eyebrow a" style="--d:1.1s;margin-top:16px;color:var(--lime)">4D · Tesseract · Spacetime · Extra Dimensions</div>
+      <div class="pres a" style="--d:1.3s"><span class="logo md float"></span>
+        <div><div class="nm">Angelevium</div><div class="un">@Angelevium · SCIENCE CHANNEL</div></div></div>
+    </div>
+  </section>
+
+  <section class="slide" id="s2">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">02 · Roadmap</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">The <em>map</em> of this talk</span></span></h2></div>
+      <div class="fa a" style="--d:.4s">نقشهٔ ارائه؛ روی هر بخش کلیک کنید تا مستقیم به آن بروید.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body"><div class="chaps"><div class="chap a" style="--c:var(--lime);--d:0.5s" data-go="3"><div class="n">01</div><h3>Foundations</h3><p>بُعد چیست؟ تاریخچهٔ ایده، و نظر پیشگامان؛ از نقطه تا ابرمکعب.</p><div class="sl">SLIDES 03–05 →</div></div><div class="chap a" style="--c:var(--teal);--d:0.6s" data-go="6"><div class="n">02</div><h3>Algebra & Polytopes</h3><p>بردار در ℝ⁴، ابرصفحه، شمارش وجه‌ها و شش چندوجهیِ منتظمِ ۴بعدی.</p><div class="sl">SLIDES 06–09 →</div></div><div class="chap a" style="--c:var(--sky);--d:0.7s" data-go="10"><div class="n">03</div><h3>Tesseract & Rotations</h3><p>کاوشگر تعاملی، چرخش در صفحه‌ها (نه حول محور)، چرخش دوگانه و برش‌ها.</p><div class="sl">SLIDES 10–12 →</div></div><div class="chap a" style="--c:var(--rose);--d:0.8s" data-go="13"><div class="n">04</div><h3>Analogy & Geometry</h3><p>تمثیل Flatland، حجم گوی در ابعاد بالا و «نفرین بُعد».</p><div class="sl">SLIDES 13–14 →</div></div><div class="chap a" style="--c:var(--lime);--d:0.9s" data-go="15"><div class="n">05</div><h3>Physics</h3><p>فضازمان مینکوفسکی، چرا ۳ بُعد فضایی؟ کالوتزا–کلاین، ریسمان و منتقدان.</p><div class="sl">SLIDES 15–18 →</div></div><div class="chap a" style="--c:var(--teal);--d:1.0s" data-go="19"><div class="n">06</div><h3>Uses & Myths</h3><p>کواترنیون‌ها، تصویر آینه‌ای و ۴بعد، و باورهای نادرست.</p><div class="sl">SLIDES 19–22 →</div></div></div></div>
+  </section>
+
+  <section class="slide" id="s3">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">03 · Foundations</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">What is a <em>dimension</em>?</span></span></h2></div>
+      <div class="fa a" style="--d:.4s">بُعد = کمترین تعداد مختصاتِ مستقل برای مشخص‌کردن یک نقطه. هر جهتِ تازه، یک بُعدِ تازه.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab">
+  <div class="card pad col a l" style="--d:.5s">
+    <div class="tag">Extrusion ladder · نردبان برون‌رانی</div>
+    <div class="btns"><button class="btn s3n" data-n="0">0 · point</button><button class="btn s3n" data-n="1">1 · segment</button><button class="btn s3n" data-n="2">2 · square</button><button class="btn s3n" data-n="3">3 · cube</button><button class="btn s3n on" data-n="4">4 · tesseract</button><button class="btn" id="s3play">▶ play</button></div>
+    <div class="stats c2">
+      <div class="st"><span>Name</span><b id="s3name">Tesseract</b></div>
+      <div class="st"><span>Vertices 2ⁿ</span><b id="s3v">16</b></div>
+      <div class="st"><span>Edges n·2ⁿ⁻¹</span><b id="s3e">32</b></div>
+      <div class="st"><span>Squares · Cubes</span><b id="s3f">24 · 8</b></div>
+    </div>
+    <div class="nb">هر بار شکلِ قبلی را در جهتی <b>عمود بر همهٔ جهت‌های پیشین</b> می‌کشیم (extrusion). تعداد رأس‌ها هر بار دو برابر می‌شود: <span class="en">2ⁿ</span>.</div>
+    <div class="eq">dim V = |basis|     ℝⁿ ∋ (x₁, x₂, …, xₙ)
+n-cube = [0,1]ⁿ = [0,1] × … × [0,1]</div>
+  </div>
+  <div class="card cvw a r" style="--d:.65s"><canvas id="c3"></canvas><div class="cap">Oblique drawing · each new axis is a new direction on screen</div></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s4">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">04 · History</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">From Möbius to <em>M-theory</em></span></span></h2></div>
+      <div class="fa a" style="--d:.4s">تاریخچهٔ ایدهٔ ابعاد بالاتر؛ روی نقطه‌ها کلیک کنید یا از دکمه‌ها استفاده کنید.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="card pad a" style="--d:.5s;height:100%;display:flex;flex-direction:column;gap:6px">
+   <div id="tlw"></div>
+   <div id="tlD"><div><div id="tlYear">1827</div><div id="tlWho"></div>
+       <div class="btns" style="margin-top:18px"><button class="btn" id="tlPrev">◀ prev</button><button class="btn" id="tlNext">next ▶</button><button class="btn" id="tlPlay">▶ auto</button></div></div>
+     <div><div id="tlTitle"></div><div id="tlEn"></div><div id="tlFa"></div></div></div>
+   <div class="cap" style="position:static;margin-top:auto">CHRONOLOGICAL ORDER · NOT TO SCALE</div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s5">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">05 · Voices I · Pioneers</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">The <em>pioneers</em> speak</span></span></h2></div>
+      <div class="fa a" style="--d:.4s">ریاضی‌دانان و فیلسوفان قرن نوزدهم که «بُعدِ بالاتر» را از کنجکاوی به ریاضیِ دقیق تبدیل کردند.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab w4">
+  <div class="a l" style="--d:.5s"><div class="vgrid" id="vg1"></div></div>
+  <div class="card pad a r" style="--d:.65s"><div class="vdet" id="vd1"></div></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s6">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">06 · Linear Algebra</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">Vectors in <em>ℝ⁴</em></span></span></h2></div>
+      <div class="fa a" style="--d:.4s">بردار (x,y,z,w)، ضرب داخلی، نُرم و زاویه؛ فرمول‌ها دقیقاً همان ℝ² و ℝ³ هستند.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab">
+  <div class="card pad col a l" style="--d:.5s">
+    <div class="tag" style="color:var(--lime)">u = (x, y, z, w)</div>
+    <div class="g2c"><div><div class="cl"><span class="nm" style="color:#D9F56B">x</span><b id="uxv">1.00</b></div><input type="range" id="ux" min="-2" max="2" step="0.05" value="1.00"></div><div><div class="cl"><span class="nm" style="color:#2EE6B8">y</span><b id="uyv">0.50</b></div><input type="range" id="uy" min="-2" max="2" step="0.05" value="0.50"></div><div><div class="cl"><span class="nm" style="color:#8fd3ff">z</span><b id="uzv">0.00</b></div><input type="range" id="uz" min="-2" max="2" step="0.05" value="0.00"></div><div><div class="cl"><span class="nm" style="color:#ff9bb3">w</span><b id="uwv">1.00</b></div><input type="range" id="uw" min="-2" max="2" step="0.05" value="1.00"></div></div>
+    <div class="tag" style="color:var(--sky)">v = (x, y, z, w)</div>
+    <div class="g2c"><div><div class="cl"><span class="nm" style="color:#D9F56B">x</span><b id="vxv">0.00</b></div><input type="range" id="vx" min="-2" max="2" step="0.05" value="0.00"></div><div><div class="cl"><span class="nm" style="color:#2EE6B8">y</span><b id="vyv">1.00</b></div><input type="range" id="vy" min="-2" max="2" step="0.05" value="1.00"></div><div><div class="cl"><span class="nm" style="color:#8fd3ff">z</span><b id="vzv">1.00</b></div><input type="range" id="vz" min="-2" max="2" step="0.05" value="1.00"></div><div><div class="cl"><span class="nm" style="color:#ff9bb3">w</span><b id="vwv">1.00</b></div><input type="range" id="vw" min="-2" max="2" step="0.05" value="1.00"></div></div>
+    <div class="stats"><div class="st"><span>u · v</span><b id="o6dot">0</b></div><div class="st"><span>‖u‖</span><b id="o6nu">0</b></div><div class="st"><span>‖v‖</span><b id="o6nv">0</b></div></div>
+    <div class="eq" id="o6eq">cos θ = u·v / (‖u‖‖v‖)</div>
+  </div>
+  <div class="card cvw a r" style="--d:.65s"><canvas id="c6"></canvas><div class="cap">Any two vectors span a plane — drawn here with exact lengths and angle</div></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s7">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">07 · Linear Algebra</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">Hyperplane & <em>distance</em></span></span></h2></div>
+      <div class="fa a" style="--d:.4s">ابرصفحه یعنی یک «ورقهٔ ۳بعدی» در ℝ⁴: n·x = e. فاصلهٔ نقطه تا آن فقط در راستای نرمال اندازه‌گیری می‌شود.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab w4">
+  <div class="card pad col a l" style="--d:.5s">
+    <div class="tag" style="color:var(--lime)">Hyperplane  n · x = e</div>
+    <div class="g3c"><div><div class="cl"><span class="nm" style="color:#D9F56B">a</span><b id="nav">1.0</b></div><input type="range" id="na" min="-2" max="2" step="0.1" value="1.0"></div><div><div class="cl"><span class="nm" style="color:#2EE6B8">b</span><b id="nbv">1.0</b></div><input type="range" id="nb" min="-2" max="2" step="0.1" value="1.0"></div><div><div class="cl"><span class="nm" style="color:#8fd3ff">c</span><b id="ncv">1.0</b></div><input type="range" id="nc" min="-2" max="2" step="0.1" value="1.0"></div><div><div class="cl"><span class="nm" style="color:#ff9bb3">d</span><b id="ndv">1.0</b></div><input type="range" id="nd" min="-2" max="2" step="0.1" value="1.0"></div><div><div class="cl"><span class="nm" style="color:#F2EBDD">e</span><b id="nev">2.0</b></div><input type="range" id="ne" min="-4" max="4" step="0.1" value="2.0"></div></div>
+    <div class="tag" style="color:var(--sky)">Point  p = (x, y, z, w)</div>
+    <div class="g3c"><div><div class="cl"><span class="nm" style="color:#D9F56B">x</span><b id="pxv">1.00</b></div><input type="range" id="px" min="-2" max="2" step="0.05" value="1.00"></div><div><div class="cl"><span class="nm" style="color:#2EE6B8">y</span><b id="pyv">1.00</b></div><input type="range" id="py" min="-2" max="2" step="0.05" value="1.00"></div><div><div class="cl"><span class="nm" style="color:#8fd3ff">z</span><b id="pzv">1.00</b></div><input type="range" id="pz" min="-2" max="2" step="0.05" value="1.00"></div><div><div class="cl"><span class="nm" style="color:#ff9bb3">w</span><b id="pwv">1.00</b></div><input type="range" id="pw" min="-2" max="2" step="0.05" value="1.00"></div></div>
+    <div class="nb">فاصلهٔ علامت‌دار: <span class="en">s = (n·p − e) / ‖n‖</span>. اگر <span class="en">s = 0</span> نقطه روی ابرصفحه است؛ علامت = کدام سمت. پای عمود: <span class="en">f = p − s·n/‖n‖</span>.</div>
+  </div>
+  <div class="card cvw a r" style="--d:.65s"><canvas id="c7"></canvas></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s8">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">08 · Combinatorial Geometry</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">Counting the <em>faces</em> of an n-cube</span></span></h2></div>
+      <div class="fa a" style="--d:.4s">تعداد k‌وجهی‌های ابرمکعب: f_k = 2ⁿ⁻ᵏ·C(n,k). مجموع همه‌ی وجه‌ها دقیقاً 3ⁿ است.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab">
+  <div class="card pad col a l" style="--d:.5s">
+    <div class="tag">Dimension n</div>
+    <div><div class="cl"><span class="nm">n</span><b id="s8nv">4</b></div><input type="range" id="s8n" min="0" max="10" step="1" value="4"></div>
+    <div class="stats c2">
+      <div class="st"><span>Vertices 2ⁿ</span><b id="s8v">16</b></div>
+      <div class="st"><span>All faces Σ f_k = 3ⁿ</span><b id="s8tot">81</b></div>
+      <div class="st"><span>Σ(−1)ᵏ f_k  (k≤n)</span><b id="s8chi">1</b></div>
+      <div class="st"><span>χ(boundary) = 1+(−1)ⁿ⁻¹</span><b id="s8bd">0</b></div>
+    </div>
+    <div class="eq">f_k = 2ⁿ⁻ᵏ · C(n, k)
+Σₖ f_k = (2+1)ⁿ = 3ⁿ
+Σₖ (−1)ᵏ f_k = (2−1)ⁿ = 1</div>
+    <div class="nb">برای n=4: ۱۶ رأس، ۳۲ یال، ۲۴ مربع، ۸ مکعب (cell). مرزِ ابرمکعب یک <b>S³</b> است و مشخصهٔ اویلرش صفر می‌شود: <span class="en">16−32+24−8 = 0</span>.</div>
+  </div>
+  <div class="card cvw a r" style="--d:.65s"><canvas id="c8"></canvas></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s9">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">09 · Polytopes</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">Regular <em>polytopes</em></span></span></h2></div>
+      <div class="fa a" style="--d:.4s">در ۳بُعد ۵ جسم افلاطونی، در ۴بُعد دقیقاً ۶ چندوجهیِ منتظم (Schläfli، ۱۸۵۲)، و از ۵بُعد به بعد فقط ۳ تا.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab w4">
+  <div class="card pad col a l" style="--d:.5s">
+    <div class="tag">Dimension of space</div>
+    <div class="btns"><button class="btn s9d" data-n="3">3D · 5</button><button class="btn s9d on" data-n="4">4D · 6</button><button class="btn s9d" data-n="5">5D+ · 3</button></div>
+    <div class="btns" id="s9list"></div>
+    <div class="stats c2">
+      <div class="st"><span>Schläfli symbol</span><b id="s9sym">{4,3,3}</b></div>
+      <div class="st"><span>f-vector (V,E,F,C)</span><b id="s9f" style="font-size:13px">16,32,24,8</b></div>
+      <div class="st"><span>Euler  V−E+F−C</span><b id="s9eu">0</b></div>
+      <div class="st"><span>Verified from geometry</span><b id="s9ver" style="font-size:13px">—</b></div>
+    </div>
+    <div class="nb" id="s9nb"></div>
+  </div>
+  <div class="card cvw a r" style="--d:.65s"><canvas id="c9"></canvas><div class="cap" id="s9cap">DRAG TO ORBIT · 4D ROTATION RUNNING</div></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s10">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">10 · Interactive · Tesseract</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">The <em>tesseract</em> explorer</span></span></h2></div>
+      <div class="fa a" style="--d:.4s">چرخش در شش صفحهٔ مختصات؛ پرسپکتیو ۴بُعدی→۳بُعدی و سپس ۳بُعدی→۲بُعدی. هر رأس را می‌توان وارسی کرد.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab w4">
+  <div class="card pad col a l" style="--d:.5s">
+    <div class="g3c"><div><div class="cl"><span class="nm" style="color:#D9F56B">XY°</span><b id="r0v">0</b></div><input type="range" id="r0" min="-180" max="180" step="1" value="0"></div><div><div class="cl"><span class="nm" style="color:#2EE6B8">XZ°</span><b id="r1v">0</b></div><input type="range" id="r1" min="-180" max="180" step="1" value="0"></div><div><div class="cl"><span class="nm" style="color:#ff9bb3">XW°</span><b id="r2v">0</b></div><input type="range" id="r2" min="-180" max="180" step="1" value="0"></div><div><div class="cl"><span class="nm" style="color:#8fd3ff">YZ°</span><b id="r3v">0</b></div><input type="range" id="r3" min="-180" max="180" step="1" value="0"></div><div><div class="cl"><span class="nm" style="color:#ff9bb3">YW°</span><b id="r4v">0</b></div><input type="range" id="r4" min="-180" max="180" step="1" value="0"></div><div><div class="cl"><span class="nm" style="color:#ff9bb3">ZW°</span><b id="r5v">0</b></div><input type="range" id="r5" min="-180" max="180" step="1" value="0"></div></div>
+    <div class="btns"><button class="btn on" id="s10auto">⟳ auto</button><button class="btn" id="s10proj">perspective</button><button class="btn" id="s10lab">labels</button><button class="btn" id="s10rst">reset</button></div>
+    <div class="g2c"><div><div class="cl"><span class="nm" style="color:var(--cream)">d₄ (4D camera)</span><b id="d4v">4.0</b></div><input type="range" id="d4" min="2.5" max="8" step="0.1" value="4.0"></div><div><div class="cl"><span class="nm" style="color:var(--cream)">vertex #</span><b id="s10vv">15</b></div><input type="range" id="s10v" min="0" max="15" step="1" value="15"></div></div>
+    <div class="stats"><div class="st"><span>‖RᵀR−I‖∞</span><b id="s10err" style="font-size:12px">0</b></div><div class="st"><span>det R</span><b id="s10det" style="font-size:13px">1</b></div><div class="st"><span>edges</span><b>32</b></div></div>
+    <div class="eq" id="s10eq">vertex</div>
+  </div>
+  <div class="card cvw a r" style="--d:.65s"><canvas id="c10"></canvas><div class="cap">DRAG = ORBIT THE 3D VIEW · COLOUR = w COORDINATE</div></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s11">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">11 · Rotations</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">Double rotation & the <em>Clifford torus</em></span></span></h2></div>
+      <div class="fa a" style="--d:.4s">در ۴بُعد چرخش حول «صفحه» رخ می‌دهد؛ دو چرخشِ هم‌زمان (XY با سرعت p و ZW با سرعت q) یک گره‌ی طَوقی می‌سازد.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab">
+  <div class="card pad col a l" style="--d:.5s">
+    <div class="tag">p(XY) : q(ZW)</div>
+    <div><div class="cl"><span class="nm">p</span><b id="tpv">2</b></div><input type="range" id="tp" min="1" max="7" step="1" value="2"></div>
+    <div><div class="cl"><span class="nm">q</span><b id="tqv">3</b></div><input type="range" id="tq" min="1" max="7" step="1" value="3"></div>
+    <div class="btns"><button class="btn on" id="s11tor">torus</button><button class="btn on" id="s11mov">moving point</button></div>
+    <div class="stats c2"><div class="st"><span>gcd(p,q)</span><b id="s11g">1</b></div><div class="st"><span>curve</span><b id="s11k" style="font-size:12.5px">T(2,3)</b></div></div>
+    <div class="eq">(x,y,z,w) = ( cos pt, sin pt, cos qt, sin qt ) / √2
+stereographic: (x,y,z) / (1 − w)</div>
+    <div class="nb">نقطه روی <b>S³</b> (کرهٔ ۳بُعدیِ ℝ⁴) می‌ماند. اگر p=q باشد دایره‌های هاپف (Hopf fibres) پدید می‌آیند؛ dim SO(4) = 4·3/2 = ۶.</div>
+  </div>
+  <div class="card cvw a r" style="--d:.65s"><canvas id="c11"></canvas></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s12">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">12 · Cross-sections</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">Slicing the <em>tesseract</em></span></span></h2></div>
+      <div class="fa a" style="--d:.4s">برشِ ابرمکعب با یک ابرصفحه (w′ = c) همیشه یک چندوجهیِ ۳بُعدی می‌دهد؛ با چرخاندن، شکل برش عوض می‌شود.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab">
+  <div class="card pad col a l" style="--d:.5s">
+    <div><div class="cl"><span class="nm" style="color:#ff9bb3">rotation XW°</span><b id="sxwv">0</b></div><input type="range" id="sxw" min="-90" max="90" step="1" value="0"></div><div><div class="cl"><span class="nm" style="color:#ff9bb3">rotation YW°</span><b id="sywv">0</b></div><input type="range" id="syw" min="-90" max="90" step="1" value="0"></div><div><div class="cl"><span class="nm" style="color:#ff9bb3">rotation ZW°</span><b id="szwv">0</b></div><input type="range" id="szw" min="-90" max="90" step="1" value="0"></div><div><div class="cl"><span class="nm" style="color:#D9F56B">slice offset c</span><b id="scv">0.00</b></div><input type="range" id="sc" min="-2" max="2" step="0.01" value="0.00"></div>
+    <div class="btns"><button class="btn" id="s12diag">sum-plane x+y+z+w=0</button><button class="btn" id="s12sweep">▶ sweep c</button><button class="btn" id="s12rst">reset</button></div>
+    <div class="stats"><div class="st"><span>V (vertices)</span><b id="s12V">8</b></div><div class="st"><span>E (edges)</span><b id="s12E">12</b></div><div class="st"><span>F (faces)</span><b id="s12F">6</b></div></div>
+    <div class="eq" id="s12eu">V − E + F = 2</div>
+  </div>
+  <div class="card cvw a r" style="--d:.65s"><canvas id="c12"></canvas><div class="cap" id="s12cap"></div></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s13">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">13 · Analogy</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">Flatland & the <em>hypersphere</em></span></span></h2></div>
+      <div class="fa a" style="--d:.4s">اگر کرهٔ ۳بُعدی از صفحه عبور کند، ساکنان صفحه دایره‌ای می‌بینند که ظاهر می‌شود، بزرگ می‌شود و محو می‌شود؛ ابرکرهٔ ۴بُعدی همین را برای ما می‌کند.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab">
+  <div class="card pad col a l" style="--d:.5s">
+    <div class="btns"><button class="btn on" id="s13a">3D sphere → 2D world</button><button class="btn" id="s13b">4D hypersphere → our 3D</button></div>
+    <div><div class="cl"><span class="nm" style="color:#ff9bb3">height h (extra axis)</span><b id="fhv">0.00</b></div><input type="range" id="fh" min="-1.3" max="1.3" step="0.01" value="0.00"></div>
+    <div class="btns"><button class="btn on" id="s13play">⟳ auto pass-through</button></div>
+    <div class="stats c2"><div class="st"><span>R</span><b>1.00</b></div><div class="st"><span>ρ = √(R²−h²)</span><b id="s13rho">1.000</b></div><div class="st"><span id="s13ml">Area πρ²</span><b id="s13m">3.142</b></div><div class="st"><span>Status</span><b id="s13st" style="font-size:12px">cross-section</b></div></div>
+    <div class="eq" id="s13eq">x² + y² + h² = R²
+→ circle of radius ρ</div>
+    <div class="nb">سطح مقطعِ ابرکره: <span class="en">x²+y²+z²+w²=R²</span>. در w=c یک <b>کرهٔ معمولی</b> با شعاع ρ می‌بینیم.</div>
+  </div>
+  <div class="card cvw a r" style="--d:.65s"><canvas id="c13"></canvas></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s14">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">14 · High-D Geometry</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">Volume & the <em>curse</em> of dimension</span></span></h2></div>
+      <div class="fa a" style="--d:.4s">حجم گوی یکه در ℝⁿ: Vₙ = πⁿᐟ²/Γ(n/2+1). حجم در n=5 بیشینه است و بعد به صفر می‌رود؛ تقریباً همهٔ حجم نزدیک مرز است.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab">
+  <div class="card pad col a l" style="--d:.5s">
+    <div><div class="cl"><span class="nm" style="color:var(--cream)">dimension n</span><b id="vnv">4</b></div><input type="range" id="vn" min="1" max="24" step="1" value="4"></div>
+    <div class="stats c2">
+      <div class="st"><span>Vₙ (unit ball)</span><b id="s14v">4.935</b></div>
+      <div class="st"><span>Vₙ / 2ⁿ (ball ÷ cube)</span><b id="s14r">0.308</b></div>
+      <div class="st"><span>Shell 5% of ball</span><b id="s14s">18.5%</b></div>
+      <div class="st"><span>Cube diagonal √n</span><b id="s14d">2.000</b></div>
+    </div>
+    <div class="eq">Vₙ = 2π/n · Vₙ₋₂ ,  V₀=1, V₁=2
+centre sphere r = √n − 1   (cube [−2,2]ⁿ)
+r = <b id="s14rc">1.000</b> → <b id="s14rs"></b></div>
+    <div class="nb">در n=۴ کرهٔ مرکزی (شعاع ۱) دقیقاً مکعب را لمس می‌کند؛ در n=۹ به وجه‌ها می‌رسد (r=۲) و برای n>۹ <b>از مکعب بیرون می‌زند</b> — شهودِ ۳بُعدی اینجا شکست می‌خورد.</div>
+  </div>
+  <div class="card cvw a r" style="--d:.65s"><canvas id="c14"></canvas></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s15">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">15 · Physics · Relativity</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">Minkowski <em>spacetime</em></span></span></h2></div>
+      <div class="fa a" style="--d:.4s">فضازمانِ ۴بُعدی با متریک نشانه‌دار؛ فاصلهٔ فضازمانی تحت تبدیل لورنتس ناوردا است. زمان «یک بُعدِ فضایی دیگر» نیست.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab">
+  <div class="card pad col a l" style="--d:.5s">
+    <div><div class="cl"><span class="nm" style="color:#ff9bb3">velocity β = v/c</span><b id="betav">0.50</b></div><input type="range" id="beta" min="-0.95" max="0.95" step="0.01" value="0.50"></div>
+    <div class="stats c2">
+      <div class="st"><span>γ = 1/√(1−β²)</span><b id="s15g">1.155</b></div>
+      <div class="st"><span>interval s²</span><b id="s15s">0</b></div>
+      <div class="st"><span>event (x, ct)</span><b id="s15e" style="font-size:12.5px">—</b></div>
+      <div class="st"><span>event (x′, ct′)</span><b id="s15p" style="font-size:12.5px">—</b></div>
+    </div>
+    <div class="eq">ds² = −c²dt² + dx² + dy² + dz²
+x′ = γ(x − βct)   ct′ = γ(ct − βx)
+class: <b id="s15c">—</b></div>
+    <div class="nb">با کشیدنِ نقطهٔ رویداد در نمودار، ببینید که <span class="en">−(ct)²+x²</span> در هر دو دستگاه <b>یکسان</b> می‌ماند و مخروط نور (۴۵°) ثابت است.</div>
+  </div>
+  <div class="card cvw a r" style="--d:.65s"><canvas id="c15"></canvas><div class="cap">DRAG THE EVENT · FRAME S (cream) vs S′ (lime)</div></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s16">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">16 · Physics · Why 3?</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">Why three <em>spatial</em> dimensions?</span></span></h2></div>
+      <div class="fa a" style="--d:.4s">ارنفست (۱۹۱۷): با نیرویی به‌صورت 1/rⁿ⁻¹ مدارِ پایدار فقط برای n ≤ ۳ وجود دارد؛ در ۴بُعدِ فضایی اتم و منظومه ناپایدار می‌شد.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab">
+  <div class="card pad col a l" style="--d:.5s">
+    <div class="tag">Spatial dimensions n</div>
+    <div class="btns"><button class="btn s16n" data-n="2">n = 2</button><button class="btn s16n on" data-n="3">n = 3</button><button class="btn s16n" data-n="4">n = 4</button><button class="btn s16n" data-n="5">n = 5</button></div>
+    <div><div class="cl"><span class="nm" style="color:var(--cream)">radial kick δ</span><b id="oPertv">0.06</b></div><input type="range" id="oPert" min="-0.15" max="0.15" step="0.01" value="0.06"></div>
+    <div class="btns"><button class="btn" id="s16rs">↻ restart</button></div>
+    <div class="stats c2"><div class="st"><span>force law</span><b id="s16f">1/r²</b></div><div class="st"><span>status</span><b id="s16st" style="font-size:12.5px">orbiting</b></div></div>
+    <div class="eq">F = k / r^(n−1)   (flux through Sⁿ⁻¹)
+stable circular orbit  ⇔  n < 4
+n = 4 : V_eff ≡ 0 (marginal)</div>
+    <div class="nb">همان اغتشاش کوچک: در n=۲ و ۳ مدار کران‌دار می‌ماند، در n=۴ سیاره یا سقوط می‌کند یا فرار؛ n=۵ سریع‌تر.</div>
+  </div>
+  <div class="card cvw a r" style="--d:.65s"><canvas id="c16"></canvas></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s17">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">17 · Physics · Extra dimensions</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">Kaluza–Klein & <em>string theory</em></span></span></h2></div>
+      <div class="fa a" style="--d:.4s">ابعاد اضافه می‌توانند به‌شکل دایره‌هایی بسیار کوچک «فشرده» (compact) باشند؛ تکانهٔ کوانتیده در دایره، برج جرم‌هایی mₖ = kħ/(Rc) می‌دهد.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab">
+  <div class="card pad col a l" style="--d:.5s">
+    <div><div class="cl"><span class="nm" style="color:var(--cream)">log₁₀ R  [metres]</span><b id="kRv">-19.0</b></div><input type="range" id="kR" min="-35" max="-3" step="0.1" value="-19.0"></div>
+    <div><div class="cl"><span class="nm" style="color:var(--cream)">log₁₀ probe size λ [m]</span><b id="kPv">-12.0</b></div><input type="range" id="kP" min="-35" max="-3" step="0.1" value="-12.0"></div>
+    <div class="stats c2">
+      <div class="st"><span>R (radius)</span><b id="s17R">—</b></div>
+      <div class="st"><span>1st KK mass ħc/R</span><b id="s17E">—</b></div>
+      <div class="st"><span>Looks like…</span><b id="s17d">—</b></div>
+      <div class="st"><span>Collider reach ~14 TeV</span><b id="s17c" style="font-size:12px">—</b></div>
+    </div>
+    <div class="eq">p₅ = kħ/R   ⇒   mₖc² = k·ħc/R
+ħc = 1.97327×10⁻¹⁶ GeV·m</div>
+    <div class="nb">اگر ابزار ما (λ) بزرگ‌تر از محیط دایره باشد، بُعد اضافه دیده نمی‌شود. تا امروز <b>هیچ شاهد تجربی</b> برای ابعاد اضافی وجود ندارد.</div>
+  </div>
+  <div class="card cvw a r" style="--d:.65s"><canvas id="c17"></canvas></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s18">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">18 · Voices II · Modern</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">Modern <em>voices</em> & critics</span></span></h2></div>
+      <div class="fa a" style="--d:.4s">نظرات فیزیک‌دانان و ریاضی‌دانان معاصر؛ شامل حامیان و منتقدانِ ابعاد اضافی در نظریهٔ ریسمان.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab w4">
+  <div class="a l" style="--d:.5s"><div class="vgrid" id="vg2"></div></div>
+  <div class="card pad a r" style="--d:.65s"><div class="vdet" id="vd2"></div></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s19">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">19 · Applications</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">Quaternions: 4D numbers rotating <em>3D</em></span></span></h2></div>
+      <div class="fa a" style="--d:.4s">هر چرخش در ℝ³ با یک کواترنیونِ یکه q ∈ S³ توصیف می‌شود: v′ = q v q*. (q و −q یک چرخش‌اند.)</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab">
+  <div class="card pad col a l" style="--d:.5s">
+    <div class="g3c"><div><div class="cl"><span class="nm" style="color:#D9F56B">axis x</span><b id="qav">0.00</b></div><input type="range" id="qa" min="-1" max="1" step="0.05" value="0.00"></div><div><div class="cl"><span class="nm" style="color:#2EE6B8">axis y</span><b id="qbv">0.00</b></div><input type="range" id="qb" min="-1" max="1" step="0.05" value="0.00"></div><div><div class="cl"><span class="nm" style="color:#8fd3ff">axis z</span><b id="qcv">1.00</b></div><input type="range" id="qc" min="-1" max="1" step="0.05" value="1.00"></div></div>
+    <div><div class="cl"><span class="nm" style="color:#ff9bb3">angle θ°</span><b id="qtv">60</b></div><input type="range" id="qt" min="-180" max="180" step="1" value="60"></div>
+    <div class="btns"><button class="btn on" id="s19spin">⟳ spin</button></div>
+    <div class="stats c2"><div class="st"><span>q = (w, x, y, z)</span><b id="s19q" style="font-size:11.5px">—</b></div><div class="st"><span>‖q‖</span><b id="s19n">1</b></div><div class="st"><span>‖R_q − R_Rodrigues‖</span><b id="s19e" style="font-size:12px">0</b></div><div class="st"><span>det R</span><b id="s19d">1</b></div></div>
+    <div class="eq">q = ( cos θ/2 , sin θ/2 · n̂ )
+v′ = q (0,v) q⁻¹</div>
+  </div>
+  <div class="card cvw a r" style="--d:.65s"><canvas id="c19"></canvas></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s20">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">20 · Strange consequences</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">Mirror flips & <em>knots</em></span></span></h2></div>
+      <div class="fa a" style="--d:.4s">در ۲بُعد حرف F را با چرخش نمی‌توان آینه‌ای کرد، ولی در ۳بُعد می‌شود. همین‌طور در ۴بُعد دست چپ و راست قابل تبدیل‌اند (موبیوس، ۱۸۲۷).</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body">
+ <div class="lab">
+  <div class="card pad col a l" style="--d:.5s">
+    <div><div class="cl"><span class="nm" style="color:#ff9bb3">rotation about the vertical axis φ°</span><b id="mfv">0</b></div><input type="range" id="mf" min="0" max="180" step="1" value="0"></div>
+    <div class="btns"><button class="btn on" id="s20play">⟳ auto</button></div>
+    <div class="stats c2"><div class="st"><span>signed area of F</span><b id="s20a">+</b></div><div class="st"><span>orientation</span><b id="s20o" style="font-size:12.5px">original</b></div></div>
+    <div class="nb"><b>Chirality:</b> شکلی که با هیچ چرخشی در ℝⁿ به تصویر آینه‌ایش نمی‌رسد، در ℝⁿ⁺¹ می‌رسد. پس در ℝ⁴ یک دستکش چپ می‌تواند به دستکش راست بدل شود.</div>
+    <div class="nb"><b>Knots:</b> دایره‌ای که در ℝ³ گره‌خورده باشد (مثلاً trefoil) در ℝ⁴ همیشه باز می‌شود؛ چون ۴بُعد جا کافی برای عبور از «روی» رشته دارد.</div>
+    <div class="eq">det(Reflection) = −1   det(Rotation) = +1</div>
+  </div>
+  <div class="card cvw a r" style="--d:.65s"><canvas id="c20"></canvas></div>
+ </div></div>
+  </section>
+
+  <section class="slide" id="s21">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">21 · Myths & Facts</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">Common <em>misconceptions</em></span></span></h2></div>
+      <div class="fa a" style="--d:.4s">کارت‌ها را بچرخانید: شش باور رایج دربارهٔ ابعاد بالاتر و پاسخ دقیقِ آن‌ها.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body"><div class="fgrid"><div class="flip a" style="--d:0.5s"><div><div class="ff"><div class="mk">MYTH</div><h4>“Time is the 4th dimension.”</h4><p>این جمله ناقص است و اغلب گمراه‌کننده.</p><div class="hintx">CLICK TO FLIP ↻</div></div><div class="fb"><div class="mk">FACT</div><h4>“Time is the 4th dimension.”</h4><p>در فضازمان، زمان یک مختصهٔ چهارم است، ولی با نشانهٔ متریکِ مخالف (−+++). یک بُعدِ <b>فضاییِ</b> چهارم نیست. هر دو معنا قابل دفاع‌اند ولی نباید قاطی شوند.</p></div></div></div><div class="flip a" style="--d:0.6s"><div><div class="ff"><div class="mk">MYTH</div><h4>“Hypercube = a cube inside a cube.”</h4><p>تصاویرِ معمول را شکل واقعی می‌پندارند.</p><div class="hintx">CLICK TO FLIP ↻</div></div><div class="fb"><div class="mk">FACT</div><h4>“Hypercube = a cube inside a cube.”</h4><p>آن تصویر فقط یک <b>سایه</b> ۳بُعدی (پرسپکتیو) است. ابرمکعب ۸ سلول مکعبی دارد و همه برابرند؛ اعوجاج از تصویرسازی است.</p></div></div></div><div class="flip a" style="--d:0.7s"><div><div class="ff"><div class="mk">MYTH</div><h4>“Physicists proved extra dimensions exist.”</h4><p>سروصدای رسانه‌ای زیاد است.</p><div class="hintx">CLICK TO FLIP ↻</div></div><div class="fb"><div class="mk">FACT</div><h4>“Physicists proved extra dimensions exist.”</h4><p>نظریهٔ ریسمان/M به ۱۰ یا ۱۱ بُعد نیاز دارد، اما تا امروز <b>هیچ مشاهدهٔ تجربی</b> مستقیم نیست؛ آزمایش‌های گرانش تا حدود ۵۰ میکرومتر و برخورددهنده‌ها هم اثری نیافته‌اند.</p></div></div></div><div class="flip a" style="--d:0.8s"><div><div class="ff"><div class="mk">MYTH</div><h4>“We can learn to see 4D.”</h4><p>هینتون (۱۸۸۰) تمرین‌هایی برای «دیدنِ» ۴بُعد پیشنهاد کرد.</p><div class="hintx">CLICK TO FLIP ↻</div></div><div class="fb"><div class="mk">FACT</div><h4>“We can learn to see 4D.”</h4><p>مغز ما از حس‌های ۲بُعدیِ شبکیه و حرکت، فضای ۳بُعدی می‌سازد (پوانکاره). می‌توان با تمثیل و محاسبه <b>استدلال</b> کرد، ولی ادراک مستقیم ثابت نشده است.</p></div></div></div><div class="flip a" style="--d:0.9s"><div><div class="ff"><div class="mk">MYTH</div><h4>“4D rotation is about an axis.”</h4><p>در ۳بُعد چنین است.</p><div class="hintx">CLICK TO FLIP ↻</div></div><div class="fb"><div class="mk">FACT</div><h4>“4D rotation is about an axis.”</h4><p>در ℝ⁴ حول یک <b>صفحه</b> می‌چرخیم؛ شش صفحهٔ مختصاتی داریم و می‌توان هم‌زمان در دو صفحه چرخید (double rotation).</p></div></div></div><div class="flip a" style="--d:1.0s"><div><div class="ff"><div class="mk">MYTH</div><h4>“Higher dimensions are just science fiction.”</h4><p>ریاضیات هم چنین نیست!</p><div class="hintx">CLICK TO FLIP ↻</div></div><div class="fb"><div class="mk">FACT</div><h4>“Higher dimensions are just science fiction.”</h4><p>ℝⁿ پایهٔ یادگیری ماشین، بهینه‌سازی، مکانیک کوانتومی (فضای هیلبرت) و گرافیک (کواترنیون) است. «بُعد» در ریاضی یک ابزار دقیق است.</p></div></div></div></div></div>
+  </section>
+
+  <section class="slide" id="s22">
+    <header class="hd">
+      <div><div class="eyebrow a" style="--d:.1s">22 · Summary</div>
+      <h2 class="title"><span class="rv"><span style="--d:.2s">Key <em>ideas</em> in six formulas</span></span></h2></div>
+      <div class="fa a" style="--d:.4s">خلاصهٔ مفاهیم دقیقِ این ارائه.</div>
+    </header>
+    <div class="hdr"><div class="rule a" style="--d:.5s"></div></div>
+    <div class="body"><div class="sums"><div class="sm a" style="--d:0.5s"><h4>Dimension</h4><div class="f">dim V = |basis|
+vertices(n-cube) = 2ⁿ</div><p>کمترین تعداد مختصاتِ مستقل؛ هر بُعد یک «extrusion».</p></div><div class="sm a" style="--d:0.6s"><h4>Inner product</h4><div class="f">u·v = Σ uᵢvᵢ
+cos θ = u·v /(‖u‖‖v‖)</div><p>همهٔ فرمول‌های ℝ² و ℝ³ بدون تغییر در ℝ⁴ معتبرند.</p></div><div class="sm a" style="--d:0.7s"><h4>Hyperplane</h4><div class="f">n·x = e
+s = (n·p − e)/‖n‖</div><p>ابرصفحه یک فضای ۳بُعدی در ℝ⁴ است (codim 1).</p></div><div class="sm a" style="--d:0.8s"><h4>Rotations</h4><div class="f">dim SO(n) = n(n−1)/2
+SO(4): 6 planes</div><p>چرخش حول صفحه است نه محور؛ چرخش دوگانه با دو زاویه.</p></div><div class="sm a" style="--d:0.9s"><h4>Spacetime</h4><div class="f">s² = −c²t² + x² + y² + z²
+Λ: Lorentz boost</div><p>فضازمان ۴بُعدیِ نشان‌دار؛ زمان از فضا متمایز است.</p></div><div class="sm a" style="--d:1.0s"><h4>Extra dimensions</h4><div class="f">mₖ = kħ/(Rc)
+strings: 10D · M-theory: 11D</div><p>فرضیه‌های زیبا ولی هنوز آزمون‌نشده؛ علم باز است.</p></div></div></div>
+  </section>
+
+  <section class="slide" id="s23">
+    <div class="tl9">
+      <div class="eyebrow a" style="--d:.1s">Questions? · سؤالی دارید؟</div>
+      <h2 class="ty"><span class="rv"><span style="--d:.25s">Thank</span></span><span class="rv"><span style="--d:.4s">you</span></span></h2>
+      <div class="rule a" style="--d:.8s;width:420px"></div>
+      <div class="pres a" style="--d:1.1s"><span class="logo md"></span><div><div class="nm">Angelevium</div><div class="un">@Angelevium · SCIENCE CHANNEL</div></div></div>
+      <div class="fa a" style="--d:1.3s;margin-top:26px;font-size:16px;color:var(--muted);max-width:360px">اگر این ارائه برایتان مفید بود، برای مباحث بعدی دربارهٔ ریاضی و فیزیک با ما همراه باشید.</div>
+    </div>
+    <div class="card pad a r" style="--d:.7s;position:absolute;left:540px;right:60px;top:60px;bottom:70px;overflow:hidden">
+      <div class="tag" style="margin-bottom:6px">REFERENCES · منابع</div>
+      <div class="refs">
+        <div class="ri"><div class="ra">E. A. Abbott (1884)</div><div class="rt">Flatland: A Romance of Many Dimensions</div></div>
+        <div class="ri"><div class="ra">B. Riemann (1854; publ. 1868)</div><div class="rt">Über die Hypothesen, welche der Geometrie zu Grunde liegen</div></div>
+        <div class="ri"><div class="ra">H. Minkowski (1908)</div><div class="rt">Raum und Zeit, lecture at the 80th Assembly of German Natural Scientists</div></div>
+        <div class="ri"><div class="ra">H. S. M. Coxeter</div><div class="rt">Regular Polytopes (3rd ed., Dover, 1973)</div></div>
+        <div class="ri"><div class="ra">C. H. Hinton (1888)</div><div class="rt">A New Era of Thought</div></div>
+        <div class="ri"><div class="ra">P. Ehrenfest (1917)</div><div class="rt">In what way does it become manifest in the fundamental laws of physics that space has three dimensions? Proc. Amsterdam Acad. 20</div></div>
+        <div class="ri"><div class="ra">M. Tegmark (1997)</div><div class="rt">On the dimensionality of spacetime, Class. Quantum Grav. 14, L69</div></div>
+        <div class="ri"><div class="ra">E. Witten (1995)</div><div class="rt">String theory dynamics in various dimensions, Nucl. Phys. B443, 85</div></div>
+        <div class="ri"><div class="ra">T. Kaluza (1921) · O. Klein (1926)</div><div class="rt">Sitzungsber. Preuss. Akad. Wiss. · Z. Phys. 37, 895</div></div>
+        <div class="ri"><div class="ra">Arkani-Hamed, Dimopoulos, Dvali (1998)</div><div class="rt">Phys. Lett. B 429, 263</div></div>
+        <div class="ri"><div class="ra">L. Randall &amp; R. Sundrum (1999)</div><div class="rt">Phys. Rev. Lett. 83, 3370</div></div>
+        <div class="ri"><div class="ra">T. Banchoff</div><div class="rt">Beyond the Third Dimension (Sci. Am. Library, 1990)</div></div>
+        <div class="ri"><div class="ra">Lee et al. (2020)</div><div class="rt">Gravitational inverse-square law test to 52 μm, PRL 124, 101101</div></div>
+        <div class="ri"><div class="ra">Schläfli (1852; publ. 1901)</div><div class="rt">Theorie der vielfachen Kontinuität</div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="ft"><span class="logo sm"></span><span class="hdl">@Angelevium</span><span id="num">01 / 23</span></footer>
+  <div id="bar"><i></i></div>
+</div>
+<div id="hint">← → navigate · N notes · F fullscreen · M music · S effects · click interactive demos</div>
+<div id="notes" hidden><div id="nh"></div><div id="nbody"></div></div>
+<div id="ui"><button id="b-prev">◀</button><button id="b-next">▶</button><button id="b-notes">Notes</button><button id="b-full">Full</button><button id="b-music" title="Music (M)">♫ Music</button><button id="b-sfx" title="Sound effects (S)">SFX</button><input id="b-vol" type="range" min="0" max="100" aria-label="Volume" title="Volume"></div>
+<script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f=(n,d=2)=>{let s=Number(n).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s};
+const TAU=Math.PI*2, DEG=Math.PI/180;
+const deck=$('#deck');
+function fit(){deck.style.setProperty('--s',Math.min(innerWidth/1280,innerHeight/720))}
+addEventListener('resize',fit);fit();
+const MODS={};const reg=(id,m)=>{MODS[id]=m};
+const COL={lime:'#D9F56B',teal:'#2EE6B8',cream:'#F2EBDD',sky:'#8fd3ff',rose:'#ff9bb3',mut:'rgba(242,235,221,.6)'};
+const AXC=[COL.lime,COL.teal,COL.sky,COL.rose];
+
+/* ---------- canvas helpers ---------- */
+function prep(cv){
+  const w=cv.clientWidth,h=cv.clientHeight;if(w<40||h<40)return null;
+  const s=parseFloat(deck.style.getPropertyValue('--s'))||1,dpr=Math.min(devicePixelRatio||1,2),k=clamp(dpr*s,1,3);
+  const bw=Math.round(w*k),bh=Math.round(h*k);
+  if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh}
+  const ctx=cv.getContext('2d');ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,w,h);return{ctx,w,h};
+}
+function txt(ctx,s,x,y,col,font,al,halo){
+  ctx.direction=/[\u0600-\u06FF]/.test(s)?'rtl':'ltr';ctx.font=font||'500 12px "JetBrains Mono",monospace';ctx.textAlign=al||'left';ctx.textBaseline='alphabetic';
+  if(halo!==false){ctx.lineWidth=3.5;ctx.strokeStyle='rgba(8,22,18,.88)';ctx.lineJoin='round';ctx.strokeText(s,x,y)}
+  ctx.fillStyle=col||COL.cream;ctx.fillText(s,x,y);
+}
+const MONO=(w,s)=>`${w} ${s}px "JetBrains Mono",monospace`;
+function line(ctx,a,b,col,lw,dash){ctx.strokeStyle=col;ctx.lineWidth=lw||1;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();if(dash)ctx.setLineDash([])}
+function arrow(ctx,a,b,col,lw,hd){
+  hd=hd||10;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw||2;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);if(L<hd*1.3)return;const ux=dx/L,uy=dy/L;
+  ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-ux*hd+uy*hd*.45,b.y-uy*hd-ux*hd*.45);ctx.lineTo(b.x-ux*hd-uy*hd*.45,b.y-uy*hd+ux*hd*.45);ctx.closePath();ctx.fill();
+}
+function dot(ctx,p,r,col,stroke){ctx.fillStyle=col;ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.6;ctx.stroke()}}
+function setSlider(id,v,d){const el=$('#'+id);el.value=v;const l=$('#'+id+'v');if(l)l.textContent=f(+el.value,d==null?2:d)}
+function bindSliders(ids,dec){ids.forEach((id,i)=>{const el=$('#'+id),l=$('#'+id+'v');const d=Array.isArray(dec)?dec[i]:dec;const u=()=>{if(l)l.textContent=f(+el.value,d)};el.addEventListener('input',u);u()})}
+const V=id=>+$('#'+id).value;
+const setT=(id,s)=>{const e=typeof id==='string'?$('#'+id):id;if(e&&e._t!==s){e._t=s;e.textContent=s}};
+function btnGroup(sel,cb){const bs=$$(sel);bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.classList.toggle('on',x===b));cb(b)}));return bs}
+
+/* ---------- 4D / 3D math ---------- */
+const I4=()=>[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+const PL=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+function rot4(i,j,a){const R=I4(),c=Math.cos(a),s=Math.sin(a);R[i][i]=c;R[j][j]=c;R[i][j]=-s;R[j][i]=s;return R}
+function mm(A,B){const C=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=A[i][k]*B[k][j];C[i][j]=s}return C}
+const mv=(R,v)=>[0,1,2,3].map(i=>R[i][0]*v[0]+R[i][1]*v[1]+R[i][2]*v[2]+R[i][3]*v[3]);
+function det3(a,b,c,d,e,f_,g,h,i){return a*(e*i-f_*h)-b*(d*i-f_*g)+c*(d*h-e*g)}
+function det4(M){let d=0;for(let j=0;j<4;j++){const cs=[0,1,2,3].filter(x=>x!==j);const m=[1,2,3].map(r=>cs.map(c=>M[r][c]));d+=(j%2?-1:1)*M[0][j]*det3(m[0][0],m[0][1],m[0][2],m[1][0],m[1][1],m[1][2],m[2][0],m[2][1],m[2][2])}return d}
+function orthErr(R){let e=0;for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=R[k][i]*R[k][j];e=Math.max(e,Math.abs(s-(i===j?1:0)))}return e}
+function rotFromAngles(a){let R=I4();for(let k=0;k<6;k++)if(a[k])R=mm(rot4(PL[k][0],PL[k][1],a[k]),R);return R}
+const TV=[];for(let i=0;i<16;i++)TV.push([i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1]);
+const TE=[];for(let i=0;i<16;i++)for(let b=0;b<4;b++){const j=i^(1<<b);if(j>i)TE.push([i,j])}
+const TF=[];for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){const o=[0,1,2,3].filter(x=>x!==a&&x!==b);for(let m=0;m<4;m++){let base=0;if(m&1)base|=1<<o[0];if(m&2)base|=1<<o[1];TF.push([base,base|(1<<a),base|(1<<a)|(1<<b),base|(1<<b)])}}
+const TC=[];for(let a=0;a<4;a++)for(let s=0;s<2;s++){const c=[];for(let i=0;i<16;i++)if(((i>>a)&1)===s)c.push(i);TC.push(c)}
+function proj3(p,cam,S,cx,cy,D){
+  D=D||9;const cy_=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+  const x1=p[0]*cy_-p[1]*sy,y1=p[0]*sy+p[1]*cy_,z1=p[2];const y2=y1*cp-z1*sp,z2=y1*sp+z1*cp;const k=D/(D+y2);
+  return{x:cx+x1*S*k,y:cy-z2*S*k,d:y2,k};
+}
+function dragCam(cv,cam){
+  let d=false,px=0,py=0;
+  cv.addEventListener('pointerdown',e=>{d=true;px=e.clientX;py=e.clientY;cam.drag=true;cv.style.cursor='grabbing'});
+  const up=()=>{d=false;cam.drag=false;cv.style.cursor='grab'};
+  addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  addEventListener('pointermove',e=>{if(!d)return;cam.yaw+=(e.clientX-px)*.01;cam.pitch=clamp(cam.pitch+(e.clientY-py)*.01,-1.5,1.5);px=e.clientX;py=e.clientY});
+}
+function wcol(w,a){const t=clamp((w+2)/4,0,1);const r=Math.round(46+(217-46)*t),g=Math.round(230+(245-230)*t),b=Math.round(184+(107-184)*t);return`rgba(${r},${g},${b},${a==null?1:a})`}
+function drawBox3(ctx,cam,S,cx,cy,L,col){
+  const c=[];for(let i=0;i<8;i++)c.push([i&1?L:-L,i&2?L:-L,i&4?L:-L]);
+  for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const d=i^j;if(d&(d-1))continue;line(ctx,proj3(c[i],cam,S,cx,cy),proj3(c[j],cam,S,cx,cy),col,1)}
+}
+const binom=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+
+/* ---------- background particles ---------- */
+const bgc=$('#bgc'),bg=bgc.getContext('2d');const PT=[];for(let i=0;i<64;i++)PT.push({x:Math.random()*1280,y:Math.random()*720,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,r:Math.random()*1.6+.5});
+function drawBg(){
+  bg.clearRect(0,0,1280,720);
+  for(const p of PT){p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=1280;if(p.x>1280)p.x=0;if(p.y<0)p.y=720;if(p.y>720)p.y=0}
+  for(let i=0;i<PT.length;i++){const a=PT[i];bg.fillStyle='rgba(217,245,107,.55)';bg.beginPath();bg.arc(a.x,a.y,a.r,0,TAU);bg.fill();
+    for(let j=i+1;j<PT.length;j++){const b=PT[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<110){bg.strokeStyle=`rgba(46,230,184,${.16*(1-d/110)})`;bg.lineWidth=1;bg.beginPath();bg.moveTo(a.x,a.y);bg.lineTo(b.x,b.y);bg.stroke()}}}
+}
+
+/* ---------- logo ---------- */
+function star(cx,cy,R,r){const p=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,d=k%2?r:R;p.push((cx+d*Math.cos(a)).toFixed(2)+','+(cy+d*Math.sin(a)).toFixed(2))}return p.join(' ')}
+document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2EE6B8"/><stop offset=".62" stop-color="#D9F56B"/></linearGradient></defs></svg>');
+function logoSVG(){let m='';[.84,.68,.52,.36,.2].forEach(t=>m+=`<polygon points="${star(50,54,46*t,19*t)}"/>`);let rays='';for(let k=0;k<5;k++){const a=-Math.PI/2+k*TAU/5;rays+=`<line x1="50" y1="54" x2="${(50+46*Math.cos(a)).toFixed(1)}" y2="${(54+46*Math.sin(a)).toFixed(1)}"/>`}
+  return`<svg viewBox="0 0 100 100"><polygon points="${star(50,54,46,19)}" fill="url(#lg)" stroke="url(#lg)" stroke-width="2" stroke-linejoin="round"/><g fill="none" stroke="rgba(8,28,22,.45)" stroke-width=".6">${m}${rays}</g><polygon points="${star(50,54,9,4)}" fill="#0B1F1A" opacity=".55"/></svg>`}
+$$('.logo').forEach(l=>l.innerHTML=logoSVG());
+
+/* ---------- voices + timeline data ---------- */
+const VOICES1=[
+{n:'A. F. Möbius',av:'AM',y:'1790–1868',role:'German mathematician · Leipzig',
+ en:'In Der barycentrische Calcul (1827) he noticed that in four-dimensional space a solid could be rotated into its own mirror image — exactly as a flat figure is flipped by turning it through the third dimension.',
+ fa:'موبیوس در ۱۸۲۷ دید که در فضای ۴بُعدی می‌توان یک جسم ۳بُعدی را چنان چرخاند که به تصویر آینه‌ایش تبدیل شود؛ درست مثل برگرداندن یک شکل مسطح با چرخاندنش در بُعد سوم.',src:'Der barycentrische Calcul (1827)',b:'paraphrase'},
+{n:'Arthur Cayley',av:'AC',y:'1821–1895',role:'British mathematician · Cambridge',
+ en:'His 1843 paper “Chapters in the Analytical Geometry of (n) Dimensions” treated points, lines and planes in n dimensions purely by algebra of coordinates — geometry without needing to “see” it.',
+ fa:'کیلی در ۱۸۴۳ هندسهٔ تحلیلیِ n‌بُعدی را صرفاً با جبرِ مختصات بنا کرد؛ یعنی هندسه بدون نیاز به «دیدن» فضا.',src:'Cambridge Math. J. 4 (1843)',b:'paraphrase'},
+{n:'Hermann Grassmann',av:'HG',y:'1809–1877',role:'German polymath · Stettin',
+ en:'Die lineale Ausdehnungslehre (1844) developed a general theory of n-dimensional “extensive magnitudes” — the roots of vector spaces and exterior algebra — decades before it was appreciated.',
+ fa:'گراسمان در ۱۸۴۴ نظریهٔ عمومیِ «مقادیر گسترده» n‌بُعدی را ساخت؛ ریشهٔ فضاهای برداری و جبر خارجی که دهه‌ها بعد قدر دید.',src:'Die lineale Ausdehnungslehre (1844)',b:'paraphrase'},
+{n:'Ludwig Schläfli',av:'LS',y:'1814–1895',role:'Swiss mathematician · Bern',
+ en:'In his manuscript Theorie der vielfachen Kontinuität (1850–52) he classified the regular polytopes in every dimension: six in 4D, and only three for n ≥ 5. It was published in full only in 1901.',
+ fa:'شلفلی در ۱۸۵۰–۵۲ همهٔ چندوجهی‌های منتظم را در هر بُعد رده‌بندی کرد: شش تا در ۴بُعد و فقط سه تا برای n ≥ ۵. متن کامل‌اش در ۱۹۰۱ چاپ شد.',src:'Theorie der vielfachen Kontinuität',b:'paraphrase'},
+{n:'Bernhard Riemann',av:'BR',y:'1826–1866',role:'German mathematician · Göttingen',
+ en:'His 1854 habilitation lecture introduced n-dimensional manifolds with a metric, and argued that the axioms of geometry are hypotheses about physical space that experiment must decide — not self-evident truths.',
+ fa:'ریمان در سخنرانی ۱۸۵۴ منیفلدهای n‌بُعدی با متریک را معرفی کرد و گفت اصول هندسه «فرضیه دربارهٔ فضای فیزیکی»‌اند و باید با تجربه سنجیده شوند.',src:'Über die Hypothesen… (1854; publ. 1868)',b:'paraphrase'},
+{n:'Charles H. Hinton',av:'CH',y:'1853–1907',role:'British mathematician & writer',
+ en:'He popularised the fourth dimension, coined the word “tesseract” (1888) and proposed coloured-cube exercises to “see” 4D. His claims of direct perception were speculative and mixed with mysticism.',
+ fa:'هینتون ایدهٔ بُعد چهارم را عمومی کرد، واژهٔ tesseract را ساخت (۱۸۸۸) و تمرین‌هایی با مکعب‌های رنگی برای «دیدن» ۴بُعد پیشنهاد داد؛ ادعای ادراک مستقیم او علمیِ اثبات‌شده نیست.',src:'A New Era of Thought (1888)',b:'paraphrase'},
+{n:'Edwin A. Abbott',av:'EA',y:'1838–1926',role:'English schoolmaster & theologian',
+ en:'Flatland (1884) used a 2D world as an analogy: a Sphere visiting Flatland appears as a circle that grows and shrinks. The same reasoning one dimension up is the standard way to think about 4D.',
+ fa:'ابوت در «سرزمین مسطح» (۱۸۸۴) با تمثیلِ جهان ۲بُعدی نشان داد کرهٔ مهمان چگونه دایره‌ای متغیر دیده می‌شود؛ همین استدلال برای ۴بُعد هم به کار می‌رود.',src:'Flatland (1884)',b:'paraphrase'},
+{n:'Henri Poincaré',av:'HP',y:'1854–1912',role:'French mathematician & physicist',
+ en:'In Science and Hypothesis (1902) he argued that our sense of three-dimensional space is built from motion and muscular sensation, and that the choice of geometry is a convention judged by convenience.',
+ fa:'پوانکاره در «علم و فرضیه» (۱۹۰۲) گفت درک ما از فضای ۳بُعدی از حرکت و حس‌های ماهیچه‌ای ساخته می‌شود و انتخاب هندسه یک قرارداد است که با «سادگی» سنجیده می‌شود.',src:'La Science et l’Hypothèse (1902)',b:'paraphrase'}];
+const VOICES2=[
+{n:'Hermann Minkowski',av:'HM',y:'1864–1909',role:'Mathematician · Einstein’s former teacher',
+ en:'His 1908 lecture “Raum und Zeit” recast special relativity as the geometry of a four-dimensional spacetime.',
+ q:'“Henceforth space by itself, and time by itself, are doomed to fade away into mere shadows, and only a kind of union of the two will preserve an independent reality.”',
+ fa:'مینکوفسکی در ۱۹۰۸ نسبیت خاص را به هندسهٔ فضازمانِ ۴بُعدی بازنویسی کرد: فضا و زمان به‌تنهایی «سایه»اند و فقط پیوندشان واقعیت مستقل دارد.',src:'Raum und Zeit (1908)',b:'quote'},
+{n:'Albert Einstein',av:'AE',y:'1879–1955',role:'Theoretical physicist',
+ en:'General relativity (1915) made the geometry of 4D spacetime dynamical: gravity is curvature. He also took Kaluza’s five-dimensional unification seriously enough to sponsor its 1921 publication.',
+ fa:'نسبیت عام (۱۹۱۵) هندسهٔ فضازمانِ ۴بُعدی را پویا کرد: گرانش همان خمیدگی است. او ایدهٔ ۵بُعدیِ کالوتزا را هم جدی گرفت و انتشار آن در ۱۹۲۱ را پیش برد.',src:'Ann. Phys. 49 (1916) · Kaluza (1921)',b:'paraphrase'},
+{n:'Paul Ehrenfest',av:'PE',y:'1880–1933',role:'Austrian-Dutch physicist · Leiden',
+ en:'In 1917 he showed that with a force law ∝ 1/rⁿ⁻¹ stable planetary orbits and atoms exist only for n ≤ 3 spatial dimensions — an early argument for why space has three dimensions.',
+ fa:'ارنفست در ۱۹۱۷ نشان داد که با نیروی ∝ 1/rⁿ⁻¹ مدارها و اتم‌های پایدار فقط برای n ≤ ۳ بُعد فضایی وجود دارند؛ نخستین دلیل فیزیکیِ «چرا سه بُعد».',src:'Proc. Amsterdam Acad. 20 (1917)',b:'paraphrase'},
+{n:'Kaluza & Klein',av:'KK',y:'1885–1954 · 1894–1977',role:'Theodor Kaluza · Oskar Klein',
+ en:'Kaluza (1921): general relativity in 5D contains Einstein’s gravity plus Maxwell’s electromagnetism. Klein (1926): the fifth dimension is a tiny circle, and quantum momentum on it gives quantised charge.',
+ fa:'کالوتزا (۱۹۲۱): نسبیت عام در ۵بُعد هم گرانش اینشتین و هم الکترومغناطیس ماکسول را می‌دهد. کلاین (۱۹۲۶): بُعد پنجم دایره‌ای بسیار کوچک است و تکانهٔ کوانتومی روی آن بار الکتریکی کوانتیده می‌دهد.',src:'Z. Phys. 37, 895 (1926)',b:'paraphrase'},
+{n:'Edward Witten',av:'EW',y:'b. 1951',role:'Theoretical physicist · IAS Princeton',
+ en:'In 1995 he proposed M-theory: the five consistent superstring theories are limits of one 11-dimensional theory. Extra dimensions follow from mathematical consistency, not from observation.',
+ fa:'ویتن در ۱۹۹۵ نظریهٔ M را مطرح کرد: پنج نظریهٔ ابرریسمان حدهای یک نظریهٔ ۱۱‌بُعدی‌اند. ابعاد اضافه از سازگاریِ ریاضی می‌آیند، نه از مشاهده.',src:'Nucl. Phys. B443 (1995)',b:'paraphrase'},
+{n:'Max Tegmark',av:'MT',y:'b. 1967',role:'Cosmologist · MIT',
+ en:'In 1997 he argued that only one time and three space dimensions give predictable physics with stable atoms; with other signatures the equations lose predictability — an anthropic-style argument.',
+ fa:'تگمارک در ۱۹۹۷ استدلال کرد که فقط یک بُعد زمان و سه بُعد فضا فیزیکی «پیش‌بینی‌پذیر» با اتم‌های پایدار می‌دهد؛ با ترکیب‌های دیگر معادلات پیش‌بینی‌پذیری را از دست می‌دهند.',src:'Class. Quantum Grav. 14, L69 (1997)',b:'paraphrase'},
+{n:'Randall & Sundrum',av:'RS',y:'1999',role:'Lisa Randall · Raman Sundrum',
+ en:'A warped fifth dimension could explain why gravity is so much weaker than the other forces, without huge extra dimensions. It predicts heavy Kaluza–Klein gravitons — none have been seen at colliders so far.',
+ fa:'یک بُعد پنجمِ «خمیده» می‌تواند ضعف گرانش را توضیح دهد، بی‌آنکه بُعد اضافیِ بزرگ لازم باشد. پیش‌بینی: گراویتون‌های KK سنگین؛ تا امروز در برخورددهنده‌ها دیده نشده‌اند.',src:'Phys. Rev. Lett. 83, 3370 (1999)',b:'paraphrase'},
+{n:'Critical voices',av:'?',y:'Woit · Hossenfelder',role:'Peter Woit · Sabine Hossenfelder',
+ en:'They argue that string-theory extra dimensions have produced no testable prediction after decades, and that mathematical beauty is not a reliable guide. Defenders reply the theory is incomplete but has yielded deep mathematics.',
+ fa:'آن‌ها می‌گویند ابعاد اضافیِ ریسمان پس از دهه‌ها پیش‌بینیِ آزمون‌پذیر نداده و «زیبایی ریاضی» راهنمای قابل‌اعتمادی نیست. طرف‌داران پاسخ می‌دهند نظریه ناتمام است اما ریاضیاتِ عمیقی پدید آورده.',src:'Not Even Wrong (2006) · Lost in Math (2018)',b:'paraphrase'}];
+function buildVoices(gridId,detId,data){
+  const g=$('#'+gridId),d=$('#'+detId);
+  g.style.cssText='display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);gap:10px;height:100%';
+  g.innerHTML=data.map((v,i)=>`<div class="vc" data-i="${i}"><div class="av">${v.av}</div><div><div class="t">${v.n}</div><div class="y">${v.y}</div></div></div>`).join('');
+  const show=i=>{const v=data[i];$$('.vc',g).forEach((c,k)=>c.classList.toggle('on',k===i));
+    d.innerHTML=`<div class="yr">${v.y}<span class="badge">${v.b==='quote'?'VERBATIM QUOTE':'PARAPHRASED SUMMARY'}</span></div><h3>${v.n}</h3><div class="role">${v.role}</div>`+(v.q?`<div class="q">${v.q}</div>`:'')+`<div class="en">${v.en}</div><div class="fa2">${v.fa}</div><div class="src">SOURCE · ${v.src}</div>`};
+  $$('.vc',g).forEach((c,i)=>c.addEventListener('click',()=>show(i)));show(0);
+}
+const EVENTS=[
+{y:'1827',w:'Möbius',t:'The mirror-image insight',en:'In Der barycentrische Calcul, Möbius notes that a 3D solid could be turned into its mirror image by a rotation through a fourth dimension.',fa:'موبیوس: در فضای ۴بُعدی می‌توان جسم ۳بُعدی را به تصویر آینه‌ایش چرخاند.'},
+{y:'1843',w:'Cayley',t:'Analytic geometry of n dimensions',en:'Cayley writes the first systematic analytic geometry in n dimensions using coordinates alone.',fa:'کیلی: نخستین هندسهٔ تحلیلیِ منظم در n بُعد با استفاده از مختصات.'},
+{y:'1844',w:'Grassmann',t:'Ausdehnungslehre',en:'Grassmann builds a general theory of n-dimensional extensive magnitudes — the seed of vector spaces and exterior algebra.',fa:'گراسمان: نظریهٔ مقادیر گستردهٔ n‌بُعدی؛ بذر فضاهای برداری و جبر خارجی.'},
+{y:'1852',w:'Schläfli',t:'Regular polytopes in n-D',en:'Schläfli finds all regular polytopes: six in 4D, three in higher dimensions. His work appears in print only in 1901.',fa:'شلفلی: شش چندوجهیِ منتظم در ۴بُعد و سه تا در بُعدهای بالاتر؛ چاپ کامل در ۱۹۰۱.'},
+{y:'1854',w:'Riemann',t:'On the hypotheses of geometry',en:'Riemann introduces n-dimensional manifolds with a metric; curvature becomes an intrinsic property of space.',fa:'ریمان: منیفلد n‌بُعدی با متریک؛ خمیدگی به‌عنوان خاصیتِ ذاتی فضا.'},
+{y:'1880',w:'Hinton',t:'What is the Fourth Dimension?',en:'Hinton publishes his popular essay introducing the idea to the general public, later coining the word “tesseract”.',fa:'هینتون: مقالهٔ مردم‌پسند دربارهٔ بُعد چهارم؛ بعدها واژهٔ tesseract را ساخت.'},
+{y:'1884',w:'Abbott',t:'Flatland',en:'Flatland, a Romance of Many Dimensions, popularises reasoning by dimensional analogy.',fa:'ابوت: «سرزمین مسطح»؛ استدلال به‌وسیلهٔ تمثیل بُعدی.'},
+{y:'1888',w:'Hinton',t:'The word “tesseract”',en:'In A New Era of Thought Hinton names the four-dimensional hypercube the tesseract.',fa:'هینتون در «عصر تازهٔ اندیشه» ابرمکعب ۴بُعدی را tesseract نامید.'},
+{y:'1908',w:'Minkowski',t:'Space and time',en:'Minkowski shows special relativity is the geometry of a 4D spacetime with an invariant interval.',fa:'مینکوفسکی: نسبیت خاص = هندسهٔ فضازمان ۴بُعدی با فاصلهٔ ناورد.'},
+{y:'1915',w:'Einstein',t:'General relativity',en:'Gravity becomes the curvature of 4D spacetime, governed by Einstein’s field equations.',fa:'اینشتین: گرانش = خمیدگی فضازمان ۴بُعدی.'},
+{y:'1917',w:'Ehrenfest',t:'Why three dimensions?',en:'Ehrenfest shows stable orbits and atoms in an inverse-power force need n ≤ 3 space dimensions.',fa:'ارنفست: مدار و اتم پایدار فقط برای n ≤ ۳.'},
+{y:'1921',w:'Kaluza',t:'A fifth dimension',en:'Kaluza shows 5D general relativity contains 4D gravity plus electromagnetism.',fa:'کالوتزا: نسبیت عام ۵بُعدی = گرانش + الکترومغناطیس.'},
+{y:'1926',w:'Klein',t:'A compact dimension',en:'Klein proposes the fifth dimension is a tiny circle and links it to quantum theory and charge quantisation.',fa:'کلاین: بُعد پنجم دایرهٔ ریز؛ ارتباط با کوانتوم و کوانتش بار.'},
+{y:'1948',w:'Coxeter',t:'Regular Polytopes',en:'Coxeter’s monograph becomes the standard reference on polytopes in any dimension.',fa:'کاکسیتر: مرجع استانداردِ چندوجهی‌ها در هر بُعد.'},
+{y:'1978',w:'Banchoff & Strauss',t:'The Hypercube film',en:'The computer-animated film “The Hypercube: Projections and Slicing” shows 4D rotations and sections.',fa:'بنچوف و اشتراوس: فیلم رایانه‌ایِ ابرمکعب (تصویر و برش).'},
+{y:'1995',w:'Witten',t:'M-theory in 11D',en:'Witten conjectures that the five superstring theories are limits of one eleven-dimensional theory.',fa:'ویتن: پنج نظریهٔ ابرریسمان = حدهای یک نظریهٔ ۱۱‌بُعدی.'},
+{y:'1998–99',w:'ADD · Randall–Sundrum',t:'Extra dimensions at colliders?',en:'Models with large or warped extra dimensions make testable predictions; searches so far find nothing.',fa:'مدل‌های بُعد اضافیِ بزرگ یا خمیده؛ جست‌وجوها تا امروز چیزی نیافته‌اند.'}];
+
+/* ---------- navigation ---------- */
+const slides=$$('.slide'),N=slides.length;let cur=-1,act=null;
+const NOTES=[
+'خوش آمدید. این ارائه ایدهٔ ابعاد بالاتر را از ریاضی دقیق تا فیزیک مدرن دنبال می‌کند و در هر بخش یک نمایش تعاملی دارد.',
+'نقشهٔ کلی: شش بخش. روی هر کارت کلیک کنید تا به همان بخش بروید.',
+'بُعد یعنی تعداد مختصات مستقل. با دکمه‌ها نقطه تا ابرمکعب را ببینید و شمارش رأس‌ها را وارسی کنید.',
+'تاریخچه را با کلیک روی نقطه‌ها مرور کنید؛ ترتیب زمانی است نه مقیاس زمانی.',
+'نظر پیشگامان؛ توجه کنید که بیشتر متن‌ها خلاصه (paraphrase) هستند و فقط جملهٔ مینکوفسکی نقل‌قولِ مستقیم است.',
+'بردارها در ℝ⁴ دقیقاً با همان فرمول‌های ℝ³ کار می‌کنند. زاویهٔ بین دو بردار ۴بُعدی همیشه در یک صفحه ۲بُعدی قابل رسم است.',
+'ابرصفحه یک «ورقهٔ ۳بُعدی» است. فاصله فقط در راستای نرمال است. مقدار s و پای عمود را زنده ببینید.',
+'تعداد وجه‌های ابرمکعب و رابطهٔ اویلر؛ مجموع همهٔ وجه‌ها 3ⁿ است.',
+'شش چندوجهی منتظم در ۴بُعد. هر کدام را انتخاب کنید و تعداد رأس و یال را با هندسهٔ واقعی تأیید کنید.',
+'کاوشگر تیسراکت: شش صفحهٔ چرخش، پرسپکتیو، و وارسی رأس‌ها. خطای تعامد نشان می‌دهد ماتریس واقعاً چرخش است.',
+'چرخش دوگانه روی S³ و گره‌های طَوقی؛ حالتِ p=q دایره‌های هاپف است.',
+'برش ابرمکعب با ابرصفحه؛ رابطهٔ اویلر V−E+F=2 برای هر برش برقرار است.',
+'تمثیل Flatland: کره‌ای که از صفحه می‌گذرد یا ابرکره‌ای که از فضای ما می‌گذرد.',
+'حجم گوی در بُعد بالا و نفرین بُعد؛ حجم گوی از n=5 به بعد کم می‌شود.',
+'فضازمان مینکوفسکی؛ نقطهٔ رویداد را بکشید و ببینید فاصلهٔ فضازمانی ناورد است.',
+'استدلال ارنفست: مدارهای پایدار فقط برای n ≤ ۳. شبیه‌سازی را برای n های مختلف ببینید.',
+'کالوتزا–کلاین و ریسمان: بُعد فشرده و برج جرم‌ها. هنوز هیچ شاهد تجربی نداریم.',
+'نظر فیزیک‌دانان معاصر و منتقدان؛ موضع علمی متوازن.',
+'کواترنیون‌ها: اعداد ۴بُعدی که چرخش‌های ۳بُعدی را می‌سازند؛ خطای مقایسه با رودریگز باید حدود 1e-16 باشد.',
+'تصویر آینه‌ای و گره‌ها: چرا ۴بُعد چنین امکاناتی می‌دهد.',
+'باورهای نادرست؛ کارت‌ها را بچرخانید.',
+'خلاصه: شش فرمولِ کلیدی.',
+'از توجه شما سپاسگزارم. منابع در کنار نمایش داده شده‌اند.'];
+function go(n){
+  n=clamp(n,0,N-1);if(n===cur)return;
+  const prev=slides[cur];
+  if(prev){prev.classList.remove('active');prev.classList.add('leaving');clearTimeout(prev._t);prev._t=setTimeout(()=>prev.classList.remove('leaving'),650);if(act&&act.leave)try{act.leave()}catch(e){console.error(e)}}
+  const s=slides[n];clearTimeout(s._t);s.classList.remove('leaving');s.classList.add('active');cur=n;
+  act=MODS[s.id]||null;if(act&&act.enter)try{act.enter()}catch(e){console.error(e)}
+  $('#num').textContent=String(n+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
+  $('#bar i').style.width=((n+1)/N*100)+'%';
+  $('#nh').textContent='SPEAKER NOTES · '+(n+1)+' / '+N;$('#nbody').textContent=NOTES[n]||'';
+  try{history.replaceState(null,'','#'+(n+1))}catch(e){}
+}
+const next=()=>go(cur+1),prevS=()=>go(cur-1);
+let lastT=null;
+function frame(ms){
+  requestAnimationFrame(frame);
+  const dt=lastT==null?0:clamp((ms-lastT)/1000,0,.1);lastT=ms;
+  try{drawBg()}catch(e){}
+  if(act&&act.tick){try{act.tick(ms,dt)}catch(e){if(!act._err){act._err=1;console.error('slide error',e)}}}
+}
+
+/* ================= s1 hero ================= */
+(()=>{const cam={yaw:.6,pitch:.35};
+reg('s1',{tick(ms){const P=prep($('#c1'));if(!P)return;const{ctx,w,h}=P;const t=ms/1000;cam.yaw+=.004;
+  const R=rotFromAngles([0,0,t*.5,0,t*.35,t*.22]),S=Math.min(w,h)/4.1,cx=w/2,cy=h/2;
+  const pts=TV.map(v=>{const r=mv(R,v),k=4.5/(4.5-r[3]);return{p:proj3([r[0]*k,r[1]*k,r[2]*k],cam,S,cx,cy,9),w:r[3]}});
+  ctx.shadowColor='rgba(217,245,107,.55)';ctx.shadowBlur=10;
+  for(const[a,b]of TE){line(ctx,pts[a].p,pts[b].p,wcol((pts[a].w+pts[b].w)/2,.95),2)}
+  ctx.shadowBlur=0;for(const q of pts)dot(ctx,q.p,3.2,wcol(q.w));
+}})})();
+
+/* ================= s3 extrusion ladder ================= */
+(()=>{
+const DIR=[[1,0],[0,-1],[.5,-.38],[.62,.52]],NAMES=['Point','Segment','Square','Cube','Tesseract'];
+const st={n:4,t:1,play:false,timer:0};
+function setN(n,anim){const grow=n>st.n;st.n=n;st.t=(anim&&grow)?0:1;$$('.s3n').forEach(b=>b.classList.toggle('on',+b.dataset.n===n));
+  setT('s3name',NAMES[n]);setT('s3v',String(2**n));setT('s3e',String(n?n*2**(n-1):0));
+  setT('s3f',(n>=2?binom(n,2)*2**(n-2):0)+' · '+(n>=3?binom(n,3)*2**(n-3):0))}
+$$('.s3n').forEach(b=>b.addEventListener('click',()=>{st.play=false;$('#s3play').classList.remove('on');setN(+b.dataset.n,true)}));
+$('#s3play').addEventListener('click',()=>{st.play=!st.play;$('#s3play').classList.toggle('on',st.play);if(st.play){st.timer=0;setN(0,false)}});
+reg('s3',{enter(){setN(st.n,false)},tick(ms,dt){const P=prep($('#c3'));if(!P)return;const{ctx,w,h}=P;
+  if(st.play){st.timer+=dt;if(st.timer>1.9){st.timer=0;setN((st.n+1)%5,true)}}
+  if(st.t<1)st.t=Math.min(1,st.t+dt/.9);
+  const n=st.n,tt=st.t<1?1-Math.pow(1-st.t,3):1;
+  let mnx=0,mxx=0,mny=0,mxy=0;for(let a=0;a<n;a++){mnx+=Math.min(0,DIR[a][0]);mxx+=Math.max(0,DIR[a][0]);mny+=Math.min(0,DIR[a][1]);mxy+=Math.max(0,DIR[a][1])}
+  const rx=Math.max(mxx-mnx,.4),ry=Math.max(mxy-mny,.4),S=Math.min((w-160)/rx,(h-150)/ry,150);
+  const ox=w/2-(mnx+mxx)/2*S,oy=h/2-(mny+mxy)/2*S;
+  const pos=i=>{let x=0,y=0;for(let a=0;a<n;a++)if((i>>a)&1){const k=(a===n-1)?tt:1;x+=DIR[a][0]*k;y+=DIR[a][1]*k}return{x:ox+x*S,y:oy+y*S}};
+  const V=1<<n;
+  // faces
+  for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){const o=[];for(let c=0;c<n;c++)if(c!==a&&c!==b)o.push(c);
+    for(let m=0;m<(1<<o.length);m++){let base=0;o.forEach((c,k)=>{if((m>>k)&1)base|=1<<c});
+      const q=[base,base|(1<<a),base|(1<<a)|(1<<b),base|(1<<b)].map(pos);const grow=(a===n-1||b===n-1)?tt:1;
+      ctx.fillStyle=`rgba(46,230,184,${.07*grow})`;ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fill()}}
+  for(let i=0;i<V;i++)for(let a=0;a<n;a++){const j=i^(1<<a);if(j>i){const al=(a===n-1)?.25+.75*tt:1;ctx.globalAlpha=al;line(ctx,pos(i),pos(j),AXC[a],2.4);ctx.globalAlpha=1}}
+  for(let i=0;i<V;i++){const p=pos(i);dot(ctx,p,4.5,COL.cream,'#0B1F1A');
+    if(n<=3&&V>1){let s='(';for(let a=0;a<n;a++)s+=((i>>a)&1)+(a<n-1?',':'');s+=')';txt(ctx,s,p.x+8,p.y-8,COL.mut,MONO(500,10.5))}}
+  if(n===0)txt(ctx,'0-dimensional: no direction to move',w/2,h/2+50,COL.mut,MONO(500,12),'center');
+  // axis legend
+  for(let a=0;a<4;a++){const on=a<n;txt(ctx,'xyzw'[a]+(on?' ✓':''),24,h-90+a*18,on?AXC[a]:'rgba(242,235,221,.25)',MONO(700,12),'left',false)}
+}});
+setN(4,false);
+})();
+
+/* ================= s4 timeline ================= */
+(()=>{const w=$('#tlw'),state={i:0,play:false,tm:0};
+EVENTS.forEach((e,i)=>{const d=document.createElement('div');d.className='dot';d.style.left=(2+i/(EVENTS.length-1)*96)+'%';d.innerHTML=`<span>${e.y}</span><i>${e.w.split(/[ ·&]/)[0]}</i>`;d.addEventListener('click',()=>{state.play=false;$('#tlPlay').classList.remove('on');sel(i)});w.appendChild(d)});
+function sel(i){state.i=clamp(i,0,EVENTS.length-1);const e=EVENTS[state.i];$$('.dot',w).forEach((d,k)=>d.classList.toggle('on',k===state.i));
+  setT('tlYear',e.y);setT('tlWho',e.w);setT('tlTitle',e.t);setT('tlEn',e.en);setT('tlFa',e.fa)}
+$('#tlPrev').onclick=()=>{state.play=false;$('#tlPlay').classList.remove('on');sel(state.i-1)};
+$('#tlNext').onclick=()=>{state.play=false;$('#tlPlay').classList.remove('on');sel(state.i+1)};
+$('#tlPlay').onclick=()=>{state.play=!state.play;$('#tlPlay').classList.toggle('on',state.play);state.tm=0};
+reg('s4',{enter(){sel(state.i)},tick(ms,dt){if(!state.play)return;state.tm+=dt;if(state.tm>3.6){state.tm=0;sel((state.i+1)%EVENTS.length)}}});sel(0);})();
+
+/* ================= s6 vectors ================= */
+(()=>{const ids=['ux','uy','uz','uw','vx','vy','vz','vw'];bindSliders(ids,2);
+reg('s6',{tick(){const P=prep($('#c6'));if(!P)return;const{ctx,w,h}=P;
+  const u=ids.slice(0,4).map(V),v=ids.slice(4).map(V);
+  const dt_=u.reduce((s,a,i)=>s+a*v[i],0),nu=Math.hypot(...u),nv=Math.hypot(...v);
+  setT('o6dot',f(dt_,3));setT('o6nu',f(nu,3));setT('o6nv',f(nv,3));
+  txt(ctx,'u = ('+u.map(a=>f(a)).join(', ')+')',20,28,COL.lime,MONO(700,13));txt(ctx,'v = ('+v.map(a=>f(a)).join(', ')+')',20,48,COL.sky,MONO(700,13));
+  if(nu<1e-9||nv<1e-9){setT('o6eq','zero vector → angle undefined');txt(ctx,'zero vector — the angle is undefined',w/2,h/2,COL.rose,MONO(700,14),'center');return}
+  const c=clamp(dt_/(nu*nv),-1,1),th=Math.acos(c);
+  setT('o6eq',`cos θ = ${f(dt_,3)} / (${f(nu,3)}·${f(nv,3)}) = ${f(c,4)}\nθ = ${f(th/DEG,2)}°   ${Math.abs(c)<.005?'⊥ orthogonal':''}`);
+  const a=nv*c,b=nv*Math.sin(th);
+  const mnx=Math.min(0,nu,a),mxx=Math.max(0,nu,a),rx=Math.max(mxx-mnx,.3),ry=Math.max(b,.3);
+  const S=Math.min((w-170)/rx,(h-250)/ry,160),ox=w/2-(mnx+mxx)/2*S,oy=h*.58+ry*S/2-10;
+  const P0={x:ox,y:oy},U={x:ox+nu*S,y:oy},Vv={x:ox+a*S,y:oy-b*S};
+  line(ctx,{x:ox-20,y:oy},{x:w-20,y:oy},'rgba(242,235,221,.12)',1);
+  // projection
+  const F={x:ox+a*S,y:oy};line(ctx,Vv,F,'rgba(242,235,221,.55)',1.4,[4,4]);line(ctx,P0,F,COL.teal,3);dot(ctx,F,3.5,COL.teal);
+  txt(ctx,'proj_u v',(ox+F.x)/2,oy+20,COL.teal,MONO(600,11),'center');
+  arrow(ctx,P0,U,COL.lime,3,12);arrow(ctx,P0,Vv,COL.sky,3,12);
+  txt(ctx,'u',U.x+8,U.y+16,COL.lime,MONO(700,15));txt(ctx,'v',Vv.x+8,Vv.y-8,COL.sky,MONO(700,15));dot(ctx,P0,3.5,COL.cream);
+  const rad=Math.min(46,nu*S*.5);ctx.strokeStyle=COL.rose;ctx.lineWidth=2;ctx.beginPath();ctx.arc(ox,oy,rad,-th,0);ctx.stroke();
+  txt(ctx,'θ = '+f(th/DEG,1)+'°',ox+rad+8+Math.cos(-th/2)*rad*.2,oy-rad*.45,COL.rose,MONO(700,12));
+  // Cauchy-Schwarz bars
+  const bx=24,bw=w-48,by=h-62,mx=Math.max(nu*nv,.01);
+  ctx.fillStyle='rgba(242,235,221,.1)';ctx.fillRect(bx,by,bw,9);ctx.fillRect(bx,by+22,bw,9);
+  ctx.fillStyle=COL.teal;ctx.fillRect(bx,by,bw*Math.abs(dt_)/mx,9);ctx.fillStyle=COL.lime;ctx.fillRect(bx,by+22,bw,9);
+  txt(ctx,'|u·v| = '+f(Math.abs(dt_),3),bx,by-6,COL.teal,MONO(600,11));txt(ctx,'‖u‖‖v‖ = '+f(nu*nv,3)+'   (Cauchy–Schwarz: |u·v| ≤ ‖u‖‖v‖ ✓)',bx,by+46,COL.lime,MONO(600,11));
+}})})();
+
+/* ================= s7 hyperplane ================= */
+(()=>{const ids=['na','nb','nc','nd','px','py','pz','pw'];bindSliders(ids,[1,1,1,1,2,2,2,2]);bindSliders(['ne'],1);
+reg('s7',{tick(){const P=prep($('#c7'));if(!P)return;const{ctx,w,h}=P;
+  const n=ids.slice(0,4).map(V),p=ids.slice(4).map(V),e=V('ne'),nl=Math.hypot(...n);
+  txt(ctx,'HYPERPLANE  '+n.map((a,i)=>f(a,1)+'·'+'xyzw'[i]).join(' + ')+' = '+f(e,1),24,30,COL.lime,MONO(700,13));
+  if(nl<1e-9){txt(ctx,'n = 0 : not a hyperplane',w/2,h/2,COL.rose,MONO(700,14),'center');return}
+  const dotp=n.reduce((s,a,i)=>s+a*p[i],0),s=(dotp-e)/nl,nu=n.map(a=>a/nl),fp=p.map((a,i)=>a-s*nu[i]),chk=n.reduce((q,a,i)=>q+a*fp[i],0)-e;
+  const side=Math.abs(s)<1e-9?'ON the hyperplane':(s>0?'positive side':'negative side');
+  // number line along n̂
+  const x0=60,x1=w-60,y0=108,sc=(x1-x0)/10,cx=(x0+x1)/2;
+  line(ctx,{x:x0,y:y0},{x:x1,y:y0},'rgba(242,235,221,.35)',2);
+  for(let t=-4;t<=4;t++){line(ctx,{x:cx+t*sc,y:y0-5},{x:cx+t*sc,y:y0+5},'rgba(242,235,221,.4)',1);txt(ctx,String(t),cx+t*sc,y0+22,COL.mut,MONO(500,10),'center',false)}
+  ctx.fillStyle='rgba(110,230,184,.22)';ctx.fillRect(cx-3,y0-34,6,68);txt(ctx,'hyperplane (s = 0)',cx,y0-44,COL.teal,MONO(700,11),'center');
+  const sx=cx+clamp(s,-4.8,4.8)*sc;arrow(ctx,{x:cx,y:y0-16},{x:sx,y:y0-16},COL.rose,2.5,9);dot(ctx,{x:sx,y:y0},7,COL.lime,COL.cream);
+  txt(ctx,'p',sx,y0+44,COL.lime,MONO(700,14),'center');txt(ctx,'s = '+f(s,4),(cx+sx)/2,y0-24,COL.rose,MONO(700,12),'center');
+  txt(ctx,'signed distance along n̂ — '+side,x0,y0+60,COL.mut,MONO(500,11));
+  // table
+  const ty=y0+110,colx=[34,w*.22,w*.42,w*.64,w*.84],hd=['coord','p','n̂','s·n̂','f = p − s·n̂'];
+  hd.forEach((t,i)=>txt(ctx,t,colx[i],ty,COL.teal,MONO(700,11),i?'center':'left',false));
+  line(ctx,{x:24,y:ty+8},{x:w-24,y:ty+8},'rgba(217,245,107,.25)',1);
+  for(let i=0;i<4;i++){const y=ty+34+i*30;txt(ctx,'xyzw'[i],colx[0],y,AXC[i],MONO(700,13),'left',false);
+    [p[i],nu[i],s*nu[i],fp[i]].forEach((v,k)=>txt(ctx,f(v,4),colx[k+1],y,k===3?COL.lime:COL.cream,MONO(600,12.5),'center',false))}
+  const yy=ty+34+4*30+12;line(ctx,{x:24,y:yy-16},{x:w-24,y:yy-16},'rgba(217,245,107,.25)',1);
+  txt(ctx,'‖n‖ = '+f(nl,4)+'     n·p = '+f(dotp,4)+'     n·f − e = '+(Math.abs(chk)<5e-12?'0 ✓':chk.toExponential(1)),24,yy+8,COL.cream,MONO(600,12),'left',false);
+  txt(ctx,'distance(p, H) = |s| = '+f(Math.abs(s),4),24,yy+32,COL.lime,MONO(700,13),'left',false);
+}})})();
+
+/* ================= s8 hypercube face counts ================= */
+(()=>{bindSliders(['s8n'],0);const NM=['vertices','edges','squares','cubes'];
+reg('s8',{tick(){const P=prep($('#c8'));if(!P)return;const{ctx,w,h}=P;const n=V('s8n');
+  const fk=[];for(let k=0;k<=n;k++)fk.push(2**(n-k)*binom(n,k));
+  const tot=fk.reduce((a,b)=>a+b,0),alt=fk.reduce((a,b,k)=>a+(k%2?-b:b),0),bd=n===0?0:1+(n%2?1:-1);
+  setT('s8v',String(2**n));setT('s8tot',tot+(tot===3**n?' ✓':'!'));setT('s8chi',String(alt));setT('s8bd',String(n===0?'—':bd));
+  const mx=Math.max(...fk),L=v=>Math.log10(v)+.35,top=50,bot=h-70,x0=40,bw=Math.min(70,(w-80)/(n+1)-12);
+  txt(ctx,'f_k = number of k-dimensional faces of the '+n+'-cube  (log scale)',24,26,COL.lime,MONO(700,12));
+  line(ctx,{x:24,y:bot},{x:w-24,y:bot},'rgba(242,235,221,.25)',1);
+  fk.forEach((v,k)=>{const gap=(w-80)/(n+1),x=x0+gap*k+(gap-bw)/2,hh=(bot-top)*L(v)/L(mx);
+    const g=ctx.createLinearGradient(0,bot-hh,0,bot);g.addColorStop(0,COL.lime);g.addColorStop(1,'rgba(46,230,184,.35)');
+    ctx.fillStyle=g;ctx.fillRect(x,bot-hh,bw,hh);txt(ctx,String(v),x+bw/2,bot-hh-8,COL.cream,MONO(700,12),'center');
+    txt(ctx,'k='+k,x+bw/2,bot+18,COL.teal,MONO(700,11),'center',false);txt(ctx,k<4?NM[k]:k+'-cubes',x+bw/2,bot+34,COL.mut,MONO(500,9.5),'center',false)});
+  txt(ctx,'Σ f_k = '+tot+' = 3^'+n+'   ·   Σ(−1)^k f_k = '+alt,24,h-10,COL.mut,MONO(600,11.5),'left',false);
+}})})();
+
+/* ================= s9 regular polytopes ================= */
+(()=>{
+const cam={yaw:.5,pitch:.3,drag:false};dragCam($('#c9'),cam);
+const phi=(1+Math.sqrt(5))/2,D4=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2],a[3]-b[3]);
+function edgesByDist(V,d){const E=[];for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)if(Math.abs(D4(V[i],V[j])-d)<1e-6)E.push([i,j]);return E}
+function perms(){const out=[];(function rec(a,rest){if(!rest.length){out.push(a);return}rest.forEach((x,i)=>rec([...a,x],rest.filter((_,k)=>k!==i)))})([],[0,1,2,3]);return out}
+const parity=p=>{let s=0;for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)if(p[i]>p[j])s++;return s%2};
+const GEN={
+ '5-cell':()=>{const r=1/Math.sqrt(5),V=[[1,1,1,-r],[1,-1,-1,-r],[-1,1,-1,-r],[-1,-1,1,-r],[0,0,0,4*r]];const sc=1/Math.hypot(...V[0]);const W=V.map(v=>v.map(x=>x*sc));const E=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)E.push([i,j]);return{V:W,E}},
+ 'tesseract':()=>({V:TV.map(v=>v.map(x=>x/2)),E:TE}),
+ '16-cell':()=>{const V=[];for(let a=0;a<4;a++)for(const s of[1,-1]){const v=[0,0,0,0];v[a]=s;V.push(v)}const E=[];for(let i=0;i<8;i++)for(let j=i+1;j<8;j++)if(D4(V[i],V[j])<1.9)E.push([i,j]);return{V,E}},
+ '24-cell':()=>{const V=[];for(let a=0;a<4;a++)for(let b=a+1;b<4;b++)for(const s of[1,-1])for(const t of[1,-1]){const v=[0,0,0,0];v[a]=s/Math.SQRT2;v[b]=t/Math.SQRT2;V.push(v)}return{V,E:edgesByDist(V,1)}},
+ '600-cell':()=>{const V=[];for(let i=0;i<16;i++)V.push([i&1?.5:-.5,i&2?.5:-.5,i&4?.5:-.5,i&8?.5:-.5]);
+   for(let a=0;a<4;a++)for(const s of[1,-1]){const v=[0,0,0,0];v[a]=s;V.push(v)}
+   const base=[phi/2,.5,1/(2*phi),0];for(const p of perms().filter(p=>parity(p)===0)){for(let m=0;m<8;m++){const v=[0,0,0,0];let b=0;for(let k=0;k<4;k++){let x=base[k];if(x!==0){x*=((m>>b)&1)?-1:1;b++}v[p[k]]=x}V.push(v)}}
+   return{V,E:edgesByDist(V,1/phi)}},
+ '120-cell':()=>{const c6=GEN6();const V6=c6.V,adj=V6.map(()=>new Set());c6.E.forEach(([a,b])=>{adj[a].add(b);adj[b].add(a)});
+   const cells=[];for(let a=0;a<V6.length;a++)for(const b of adj[a])if(b>a)for(const c of adj[b])if(c>b&&adj[a].has(c))for(const d of adj[c])if(d>c&&adj[a].has(d)&&adj[b].has(d))cells.push([a,b,c,d]);
+   const V=cells.map(q=>{const s=[0,0,0,0];q.forEach(i=>V6[i].forEach((x,k)=>s[k]+=x/4));const n=Math.hypot(...s);return s.map(x=>x/n)});
+   let md=9;for(let j=1;j<V.length;j++)md=Math.min(md,D4(V[0],V[j]));return{V,E:edgesByDist(V,md)}}
+};
+let c6cache=null;function GEN6(){return c6cache||(c6cache=GEN['600-cell']())}
+const CACHE={};const getP=n=>CACHE[n]||(CACHE[n]=GEN[n]());
+const DATA={3:[['Tetrahedron','{3,3}',[4,6,4]],['Cube','{4,3}',[8,12,6]],['Octahedron','{3,4}',[6,12,8]],['Dodecahedron','{5,3}',[20,30,12]],['Icosahedron','{3,5}',[12,30,20]]],
+ 4:[['5-cell','{3,3,3}',[5,10,10,5]],['tesseract','{4,3,3}',[16,32,24,8]],['16-cell','{3,3,4}',[8,24,32,16]],['24-cell','{3,4,3}',[24,96,96,24]],['120-cell','{5,3,3}',[600,1200,720,120]],['600-cell','{3,3,5}',[120,720,1200,600]]],
+ 5:[['5-simplex','{3,3,3,3}',[6,15,20,15,6]],['5-cube','{4,3,3,3}',[32,80,80,40,10]],['5-orthoplex','{3,3,3,4}',[10,40,80,80,32]]]};
+const NB={3:'پنج جسم افلاطونی؛ برای هر کدام V−E+F = 2 (مرز یک S²).',4:'در ۴بُعد شش چندوجهیِ محدب منتظم هست؛ ۲۴-cell هیچ هم‌ارزی در ۳بُعد ندارد و «خودمتناظر» است. برای همه V−E+F−C = 0 (مرز S³).',5:'از ۵بُعد به بعد فقط سه خانواده می‌ماند: simplex، hypercube و orthoplex (cross-polytope).'};
+let dim=4,sel=1;
+function lst(){const L=$('#s9list');L.innerHTML=DATA[dim].map((d,i)=>`<button class="btn sm s9p${i===sel?' on':''}" data-i="${i}">${d[0]}</button>`).join('');$$('.s9p',L).forEach(b=>b.onclick=()=>{sel=+b.dataset.i;lst();info()});info()}
+function info(){const d=DATA[dim][sel],fv=d[2];setT('s9sym',d[1]);setT('s9f',fv.join(', '));setT('s9eu',String(fv.reduce((a,b,k)=>a+(k%2?-b:b),0)));$('#s9nb').innerHTML=NB[dim];
+  if(dim===4){const P=getP(d[0]);setT('s9ver',(P.V.length===fv[0]&&P.E.length===fv[1])?`✓ V=${P.V.length}, E=${P.E.length}`:`✗ ${P.V.length}/${P.E.length}`)}else setT('s9ver','table (Coxeter)');}
+btnGroup('.s9d',b=>{dim=+b.dataset.n;sel=dim===4?1:0;lst()});
+reg('s9',{enter(){lst()},tick(ms){const P=prep($('#c9'));if(!P)return;const{ctx,w,h}=P;const d=DATA[dim][sel];
+  setT('s9cap',dim===4?'DRAG TO ORBIT · 4D ROTATION RUNNING':'f-VECTOR TABLE');
+  if(dim!==4){const rows=DATA[dim],y0=70,rh=Math.min(54,(h-130)/rows.length);const hd=['name','symbol','f-vector (V, E, F, …)','Σ(−1)ᵏfₖ'],cx=[40,w*.28,w*.5,w*.85];
+    hd.forEach((t,i)=>txt(ctx,t,cx[i],40,COL.teal,MONO(700,12),'left',false));line(ctx,{x:30,y:50},{x:w-30,y:50},'rgba(217,245,107,.3)',1);
+    rows.forEach((r,i)=>{const y=y0+i*rh+rh/2;if(i===sel){ctx.fillStyle='rgba(217,245,107,.1)';ctx.fillRect(24,y-rh/2+4,w-48,rh-8)}
+      txt(ctx,r[0],cx[0],y+5,i===sel?COL.lime:COL.cream,MONO(700,14),'left',false);txt(ctx,r[1],cx[1],y+5,COL.sky,MONO(600,14),'left',false);txt(ctx,r[2].join(', '),cx[2],y+5,COL.cream,MONO(600,14),'left',false);txt(ctx,String(r[2].reduce((a,b,k)=>a+(k%2?-b:b),0)),cx[3],y+5,COL.lime,MONO(700,14),'left',false)});
+    return}
+  const G=getP(d[0]),t=ms/1000,R=rotFromAngles([0,0,t*.35,0,t*.23,t*.15]);if(!cam.drag)cam.yaw+=.003;
+  const S=Math.min(w,h)/2.7,cx=w/2,cy=h/2,dd=3.2;
+  const pts=G.V.map(v=>{const r=mv(R,v),k=dd/(dd-r[3]);return{p:proj3([r[0]*k,r[1]*k,r[2]*k],cam,S,cx,cy,8),w:r[3]*2}});
+  const heavy=G.E.length>300,lw=heavy?.9:2,al=heavy?.55:.95;
+  for(const[a,b]of G.E)line(ctx,pts[a].p,pts[b].p,wcol((pts[a].w+pts[b].w)/2,al),lw);
+  if(!heavy)for(const q of pts)dot(ctx,q.p,3,wcol(q.w));
+  txt(ctx,d[0]+'  '+d[1],24,30,COL.lime,MONO(700,14));txt(ctx,`V=${G.V.length}  E=${G.E.length}  (computed from coordinates)`,24,h-14,COL.mut,MONO(500,11),'left',false);
+}})})();
+
+/* ================= s10 tesseract explorer ================= */
+(()=>{
+const cam={yaw:.55,pitch:.3,drag:false};dragCam($('#c10'),cam);
+const rid=[0,1,2,3,4,5];bindSliders(rid.map(i=>'r'+i).concat(['d4']),[0,0,0,0,0,0,1]);bindSliders(['s10v'],0);
+const st={auto:true,persp:true,lab:false};
+const tog=(id,k)=>{$('#'+id).addEventListener('click',()=>{st[k]=!st[k];$('#'+id).classList.toggle('on',st[k])})};
+tog('s10auto','auto');tog('s10proj','persp');tog('s10lab','lab');$('#s10proj').classList.add('on');$('#s10lab').classList.remove('on');
+$('#s10rst').addEventListener('click',()=>{rid.forEach(i=>setSlider('r'+i,0,0));setSlider('d4',4,1);cam.yaw=.55;cam.pitch=.3});
+reg('s10',{tick(ms,dt){const P=prep($('#c10'));if(!P)return;const{ctx,w,h}=P;
+  if(st.auto&&!cam.drag){[[2,24],[4,15],[5,9]].forEach(([i,sp])=>{let v=V('r'+i)+dt*sp;if(v>180)v-=360;setSlider('r'+i,Math.round(v*10)/10,0)});cam.yaw+=dt*.12}
+  const ang=rid.map(i=>V('r'+i)*DEG),R=rotFromAngles(ang),d4=V('d4');
+  setT('s10err',orthErr(R).toExponential(1));setT('s10det',f(det4(R),6));
+  const S=Math.min(w,h)/3.6,cx=w/2,cy=h/2+4,sel=V('s10v');
+  const pr=TV.map(v=>{const r=mv(R,v),k=st.persp?d4/(d4-r[3]):1;const q=[r[0]*k,r[1]*k,r[2]*k];return{r,q,p:proj3(q,cam,S,cx,cy,9)}});
+  for(const[a,b]of TE){const A=pr[a],B=pr[b];line(ctx,A.p,B.p,wcol((A.r[3]+B.r[3])/2,.9),1.8+.9*((A.p.k+B.p.k)/2-1))}
+  pr.forEach((q,i)=>{dot(ctx,q.p,3.6*q.p.k,wcol(q.r[3]),i===sel?COL.rose:null);if(st.lab)txt(ctx,i.toString(2).padStart(4,'0').split('').map(c=>c==='1'?'+':'−').join(''),q.p.x+7,q.p.y-7,COL.mut,MONO(500,9.5))});
+  const q=pr[sel];ctx.strokeStyle=COL.rose;ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.p.x,q.p.y,11,0,TAU);ctx.stroke();
+  setT('s10eq',`v${sel} = (${TV[sel].map(a=>a>0?'+1':'−1').join(', ')})\nR·v = (${q.r.map(a=>f(a,3)).join(', ')})\nproj₃ = (${q.q.map(a=>f(a,3)).join(', ')})`);
+  txt(ctx,st.persp?`perspective  k = d₄/(d₄ − w)`:'orthographic: (x,y,z,w) → (x,y,z)',24,28,COL.lime,MONO(700,12));
+  // w colour bar
+  for(let i=0;i<60;i++){ctx.fillStyle=wcol(-2+i/59*4);ctx.fillRect(w-84+i,h-30,1.2,8)}txt(ctx,'w=−1',w-84,h-36,COL.mut,MONO(500,9),'left',false);txt(ctx,'+1',w-24,h-36,COL.mut,MONO(500,9),'right',false);
+}})})();
+
+/* ================= s11 double rotation / Clifford torus ================= */
+(()=>{const cam={yaw:.6,pitch:.5,drag:false};dragCam($('#c11'),cam);bindSliders(['tp','tq'],0);
+const st={tor:true,mov:true};['s11tor','s11mov'].forEach((id,k)=>$('#'+id).addEventListener('click',()=>{const key=k?'mov':'tor';st[key]=!st[key];$('#'+id).classList.toggle('on',st[key])}));
+const Q=(a,b)=>{const x=Math.cos(a)/Math.SQRT2,y=Math.sin(a)/Math.SQRT2,z=Math.cos(b)/Math.SQRT2,ww=Math.sin(b)/Math.SQRT2,k=1/(1-ww);return[x*k,y*k,z*k]};
+reg('s11',{tick(ms){const P=prep($('#c11'));if(!P)return;const{ctx,w,h}=P;const p=V('tp'),q=V('tq'),g=gcd(p,q),pp=p/g,qq=q/g;
+  setT('s11g',String(g));setT('s11k',Math.min(pp,qq)===1?'circle (unknot)':`T(${pp},${qq}) torus knot`);if(!cam.drag)cam.yaw+=.004;
+  const S=Math.min(w,h)/6.2,cx=w/2,cy=h/2;
+  if(st.tor){const M=26;for(let i=0;i<M;i++){const a=i/M*TAU;ctx.beginPath();for(let j=0;j<=60;j++){const b=j/60*TAU,pt=proj3(Q(a,b),cam,S,cx,cy,12);j?ctx.lineTo(pt.x,pt.y):ctx.moveTo(pt.x,pt.y)}ctx.strokeStyle='rgba(143,211,255,.13)';ctx.lineWidth=1;ctx.stroke();
+      ctx.beginPath();for(let j=0;j<=60;j++){const b=j/60*TAU,pt=proj3(Q(b,a),cam,S,cx,cy,12);j?ctx.lineTo(pt.x,pt.y):ctx.moveTo(pt.x,pt.y)}ctx.stroke()}}
+  const NS=700;ctx.lineWidth=3;let prev=null;
+  for(let i=0;i<=NS;i++){const t=i/NS*TAU,pt=proj3(Q(p*t,q*t),cam,S,cx,cy,12);if(prev){ctx.strokeStyle=wcol(Math.sin(q*t)*1.4,.95);ctx.beginPath();ctx.moveTo(prev.x,prev.y);ctx.lineTo(pt.x,pt.y);ctx.stroke()}prev=pt}
+  if(st.mov){const t=ms*.0006,pt=proj3(Q(p*t,q*t),cam,S,cx,cy,12);ctx.shadowColor=COL.lime;ctx.shadowBlur=14;dot(ctx,pt,6.5,COL.lime,COL.cream);ctx.shadowBlur=0;
+    const a=(p*t)%TAU,b=(q*t)%TAU;txt(ctx,`angle XY = ${f(a/DEG,0)}°   angle ZW = ${f(b/DEG,0)}°`,24,h-14,COL.mut,MONO(500,11),'left',false)}
+  txt(ctx,`point on S³ : angles (${p}t, ${q}t)  ·  ratio ${p}:${q}`,24,28,COL.lime,MONO(700,12));
+}})})();
+
+/* ================= s12 slicing ================= */
+(()=>{const cam={yaw:.6,pitch:.35,drag:false};dragCam($('#c12'),cam);
+const sid=['sxw','syw','szw'];bindSliders(sid,0);bindSliders(['sc'],2);
+const st={diag:false,sweep:false,ph:0};
+const DIAG=[[1/Math.SQRT2,-1/Math.SQRT2,0,0],[1/Math.sqrt(6),1/Math.sqrt(6),-2/Math.sqrt(6),0],[1/Math.sqrt(12),1/Math.sqrt(12),1/Math.sqrt(12),-3/Math.sqrt(12)],[.5,.5,.5,.5]];
+sid.forEach(id=>$('#'+id).addEventListener('input',()=>{st.diag=false;$('#s12diag').classList.remove('on')}));
+$('#s12diag').addEventListener('click',()=>{st.diag=!st.diag;$('#s12diag').classList.toggle('on',st.diag);if(st.diag)setSlider('sc',0,2)});
+$('#s12sweep').addEventListener('click',()=>{st.sweep=!st.sweep;$('#s12sweep').classList.toggle('on',st.sweep);if(st.sweep)st.ph=Math.asin(clamp(V('sc')/1.9,-1,1))});
+$('#s12rst').addEventListener('click',()=>{sid.forEach(id=>setSlider(id,0,0));setSlider('sc',0,2);st.diag=false;st.sweep=false;['s12diag','s12sweep'].forEach(i=>$('#'+i).classList.remove('on'))});
+const EI={};TE.forEach(([a,b],i)=>{EI[a*16+b]=i});const eidx=(a,b)=>EI[Math.min(a,b)*16+Math.max(a,b)];
+const NAME={'4,6,4':'tetrahedron','5,8,5':'square pyramid','6,9,5':'triangular prism','8,12,6':'hexahedron (cuboid-type)','6,12,8':'octahedron-type','10,15,7':'pentagonal prism','12,18,8':'hexagonal prism'};
+function slice(R,c){const q=TV.map(v=>mv(R,v)),s=q.map(p=>{const d=p[3]-c;return Math.abs(d)<1e-9?1e-9:d});
+  const ep={},pts=[];TE.forEach(([a,b],i)=>{if(s[a]*s[b]<0){const t=s[a]/(s[a]-s[b]);ep[i]=pts.length;pts.push([0,1,2].map(k=>q[a][k]+(q[b][k]-q[a][k])*t))}});
+  const segs=[];for(const fc of TF){const cr=[];for(let k=0;k<4;k++){const i=eidx(fc[k],fc[(k+1)%4]);if(ep[i]!==undefined)cr.push(ep[i])}if(cr.length===2)segs.push(cr)}
+  let cells=0;for(const cl of TC){let pos=0,neg=0;cl.forEach(i=>{s[i]>0?pos++:neg++});if(pos&&neg)cells++}
+  return{pts,segs,cells}}
+reg('s12',{tick(ms,dt){const P=prep($('#c12'));if(!P)return;const{ctx,w,h}=P;
+  if(st.sweep){st.ph+=dt*.8;setSlider('sc',(1.9*Math.sin(st.ph)).toFixed(2),2)}
+  const R=st.diag?DIAG:rotFromAngles([0,0,V('sxw')*DEG,0,V('syw')*DEG,V('szw')*DEG]),c=V('sc');
+  const sl=slice(R,c),Vn=sl.pts.length,En=sl.segs.length,Fn=sl.cells,eu=Vn-En+Fn;
+  setT('s12V',String(Vn));setT('s12E',String(En));setT('s12F',String(Fn));
+  setT('s12eu',Vn?`V − E + F = ${Vn} − ${En} + ${Fn} = ${eu}  ${eu===2?'✓ (convex polyhedron)':'✗'}\nshape: ${NAME[Vn+','+En+','+Fn]||'polyhedron'}`:'empty slice — hyperplane misses the tesseract\nshape: —');
+  setT('s12cap',`HYPERPLANE  w′ = c = ${f(c)}  ·  DRAG TO ORBIT`);
+  if(!cam.drag)cam.yaw+=.003;const S=Math.min(w,h)/3.6,cx=w/2,cy=h/2;
+  drawBox3(ctx,cam,S,cx,cy,1.75,'rgba(242,235,221,.09)');
+  [[1,0,0],[0,1,0],[0,0,1]].forEach((v,i)=>{arrow(ctx,proj3([0,0,0],cam,S,cx,cy),proj3(v.map(a=>a*1.9),cam,S,cx,cy),AXC[i]+'88',1.4,7);const e=proj3(v.map(a=>a*2.15),cam,S,cx,cy);txt(ctx,['x′','y′','z′'][i],e.x,e.y+4,AXC[i],MONO(700,11),'center')});
+  const pp=sl.pts.map(p=>proj3(p,cam,S,cx,cy));
+  for(const[a,b]of sl.segs)line(ctx,pp[a],pp[b],COL.lime,2.4);
+  pp.forEach(p=>dot(ctx,p,4,COL.teal,'#0B1F1A'));
+  txt(ctx,'cross-section of the tesseract (a 3D polyhedron)',24,28,COL.lime,MONO(700,12));
+}})})();
+
+/* ================= s13 Flatland ================= */
+(()=>{const st={mode:'a',play:true,t:0};bindSliders(['fh'],2);
+$('#s13a').addEventListener('click',()=>{st.mode='a';$('#s13a').classList.add('on');$('#s13b').classList.remove('on')});
+$('#s13b').addEventListener('click',()=>{st.mode='b';$('#s13b').classList.add('on');$('#s13a').classList.remove('on')});
+$('#s13play').addEventListener('click',()=>{st.play=!st.play;$('#s13play').classList.toggle('on',st.play)});
+$('#fh').addEventListener('input',()=>{st.play=false;$('#s13play').classList.remove('on')});
+reg('s13',{tick(ms,dt){const P=prep($('#c13'));if(!P)return;const{ctx,w,h}=P;
+  if(st.play){st.t+=dt;setSlider('fh',(1.3*Math.sin(st.t*.9)).toFixed(2),2)}
+  const hh=V('fh'),A=st.mode==='a',inside=Math.abs(hh)<1-1e-9,rho=inside?Math.sqrt(1-hh*hh):0;
+  setT('s13rho',f(rho,3));setT('s13ml',A?'Area πρ²':'Volume 4πρ³/3');setT('s13m',f(A?Math.PI*rho*rho:4/3*Math.PI*rho**3,3));
+  setT('s13st',inside?'cross-section':(Math.abs(Math.abs(hh)-1)<1e-9?'single point':'nothing visible'));
+  setT('s13eq',A?'x² + y² + h² = R²\n→ circle of radius ρ = √(R²−h²)':'x² + y² + z² + w² = R²\n→ sphere of radius ρ = √(R²−w²)');
+  const pw=w*.5;
+  // left: side view
+  const S1=Math.min(pw-50,h-120)/2.2,c1x=pw/2,c1y=h/2+4;
+  txt(ctx,A?'SIDE VIEW  (x , h)':'SIDE VIEW  (r , w)',24,28,COL.lime,MONO(700,12));
+  ctx.strokeStyle='rgba(242,235,221,.2)';ctx.lineWidth=1;line(ctx,{x:20,y:c1y},{x:pw-20,y:c1y},'rgba(242,235,221,.2)',1);line(ctx,{x:c1x,y:50},{x:c1x,y:h-40},'rgba(242,235,221,.2)',1);
+  ctx.strokeStyle=COL.teal;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(c1x,c1y,S1,0,TAU);ctx.stroke();
+  const ly=c1y-hh*S1;line(ctx,{x:c1x-S1*1.35,y:ly},{x:c1x+S1*1.35,y:ly},COL.rose,2);txt(ctx,A?'Flatland plane':'our 3D space',c1x+S1*1.35,ly-8,COL.rose,MONO(600,10.5),'right');
+  if(inside){line(ctx,{x:c1x-rho*S1,y:ly},{x:c1x+rho*S1,y:ly},COL.lime,5);dot(ctx,{x:c1x-rho*S1,y:ly},4,COL.lime);dot(ctx,{x:c1x+rho*S1,y:ly},4,COL.lime);txt(ctx,'ρ',c1x+rho*S1/2,ly+16,COL.lime,MONO(700,12),'center')}
+  txt(ctx,A?'h':'w',c1x+8,60,COL.rose,MONO(700,13));txt(ctx,A?'x':'r',pw-26,c1y-8,COL.mut,MONO(700,13));
+  // right: what inhabitants see
+  const cx=pw+(w-pw)/2,cy=h/2+4;line(ctx,{x:pw,y:20},{x:pw,y:h-20},'rgba(217,245,107,.2)',1);
+  txt(ctx,A?'WHAT A FLATLANDER SEES':'WHAT WE SEE IN 3D',pw+24,28,COL.lime,MONO(700,12));
+  const S2=Math.min(w-pw-60,h-120)/2.2;
+  if(A){ctx.strokeStyle='rgba(217,245,107,.07)';for(let i=-4;i<=4;i++){line(ctx,{x:cx+i*S2*.5,y:cy-S2*1.2},{x:cx+i*S2*.5,y:cy+S2*1.2},'rgba(217,245,107,.07)',1);line(ctx,{x:cx-S2*1.2,y:cy+i*S2*.3},{x:cx+S2*1.2,y:cy+i*S2*.3},'rgba(217,245,107,.07)',1)}
+    if(inside){ctx.fillStyle='rgba(46,230,184,.2)';ctx.strokeStyle=COL.lime;ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,Math.max(rho*S2,1.5),0,TAU);ctx.fill();ctx.stroke()}else txt(ctx,'(empty plane)',cx,cy,COL.mut,MONO(600,13),'center')}
+  else{if(inside){const r=Math.max(rho*S2,1.5),g=ctx.createRadialGradient(cx-r*.35,cy-r*.35,r*.1,cx,cy,r);g.addColorStop(0,'#F4FFB6');g.addColorStop(.55,'#2EE6B8');g.addColorStop(1,'#0c3a2f');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.fill();
+      ctx.strokeStyle='rgba(8,28,22,.35)';ctx.lineWidth=1;for(let k=-2;k<=2;k++){const yy=cy+k*r*.3,rr=Math.sqrt(Math.max(r*r-(k*r*.3)**2,0));ctx.beginPath();ctx.ellipse(cx,yy,rr,rr*.18,0,0,TAU);ctx.stroke()}}
+    else txt(ctx,'(empty space)',cx,cy,COL.mut,MONO(600,13),'center')}
+  txt(ctx,A?'a circle appears, grows, shrinks and vanishes':'a sphere appears, grows, shrinks and vanishes',cx,h-16,COL.mut,MONO(500,10.5),'center',false);
+}})})();
+
+/* ================= s14 volumes ================= */
+(()=>{bindSliders(['vn'],0);const Vn=[1,2];for(let n=2;n<=24;n++)Vn[n]=2*Math.PI/n*Vn[n-2];
+reg('s14',{tick(){const P=prep($('#c14'));if(!P)return;const{ctx,w,h}=P;const n=V('vn');
+  setT('s14v',f(Vn[n],4));setT('s14r',f(Vn[n]/2**n,n>12?6:4));setT('s14s',f((1-.95**n)*100,1)+'%');setT('s14d',f(Math.sqrt(n),3));
+  const rc=Math.sqrt(n)-1;setT('s14rc',f(rc,3));setT('s14rs',Math.abs(rc-2)<1e-9?'touches the faces':(rc>2?'protrudes out of the cube!':(Math.abs(rc-1)<1e-9?'touches the 2ⁿ corner spheres only':'inside the cube')));
+  const x0=44,x1=w-24,tp=44,b1=h*.5-8,gap=(x1-x0)/24,bw=gap*.7;
+  txt(ctx,'VOLUME OF THE UNIT n-BALL   Vₙ = πⁿᐟ²/Γ(n/2+1)',24,26,COL.lime,MONO(700,12));
+  const mx=Vn[5];for(let k=1;k<=24;k++){const x=x0+(k-1)*gap+(gap-bw)/2,hh=(b1-tp)*Vn[k]/(mx*1.08);ctx.fillStyle=k===n?COL.lime:(k===5?COL.teal:'rgba(46,230,184,.38)');ctx.fillRect(x,b1-hh,bw,hh);
+    if(k%2===1||k===n)txt(ctx,String(k),x+bw/2,b1+14,k===n?COL.lime:COL.mut,MONO(600,10),'center',false)}
+  line(ctx,{x:x0,y:b1},{x:x1,y:b1},'rgba(242,235,221,.25)',1);txt(ctx,'peak at n = 5  (V₅ ≈ 5.2638)',x0+5*gap+20,tp+6,COL.teal,MONO(600,10.5));
+  txt(ctx,'V'+n+' = '+f(Vn[n],4),x1,tp+22,COL.lime,MONO(700,12),'right');
+  // lower chart
+  const t2=h*.5+36,b2=h-34;txt(ctx,'WHERE IS THE VOLUME?   (fractions, shell thickness 5%)',24,t2-12,COL.lime,MONO(700,12));
+  line(ctx,{x:x0,y:b2},{x:x1,y:b2},'rgba(242,235,221,.25)',1);line(ctx,{x:x0,y:t2},{x:x0,y:b2},'rgba(242,235,221,.25)',1);
+  const X=k=>x0+(k-1)*gap+gap/2,Y=v=>b2-(b2-t2)*clamp(v,0,1);
+  [['ball shell  1−0.95ⁿ',k=>1-.95**k,COL.lime],['cube shell  1−0.9ⁿ',k=>1-.9**k,COL.sky],['ball ÷ cube  Vₙ/2ⁿ',k=>Vn[k]/2**k,COL.rose]].forEach(([lab,fn,col],i)=>{
+    ctx.beginPath();for(let k=1;k<=24;k++){k===1?ctx.moveTo(X(k),Y(fn(k))):ctx.lineTo(X(k),Y(fn(k)))}ctx.strokeStyle=col;ctx.lineWidth=2.4;ctx.stroke();dot(ctx,{x:X(n),y:Y(fn(n))},5,col,COL.cream);txt(ctx,lab,x0+10+i*210,h-10,col,MONO(600,10.5),'left',false)});
+  line(ctx,{x:X(n),y:t2},{x:X(n),y:b2},'rgba(242,235,221,.18)',1,[3,4]);
+  [0,.5,1].forEach(v=>txt(ctx,String(v),x0-6,Y(v)+4,COL.mut,MONO(500,9.5),'right',false));
+}})})();
+
+/* ================= s15 Minkowski spacetime ================= */
+(()=>{bindSliders(['beta'],2);const ev={x:1.6,t:2.6};let drag=false;const cv=$('#c15');
+function setEv(e){const r=cv.getBoundingClientRect(),k=cv.clientWidth/r.width,w=cv.clientWidth,h=cv.clientHeight,u=Math.min(w,h)/10.5;
+  ev.x=clamp(((e.clientX-r.left)*k-w/2)/u,-4.8,4.8);ev.t=clamp(-(((e.clientY-r.top)*k)-(h/2+10))/u,-4.8,4.8)}
+cv.addEventListener('pointerdown',e=>{drag=true;setEv(e)});addEventListener('pointerup',()=>drag=false);addEventListener('pointermove',e=>{if(drag)setEv(e)});
+reg('s15',{tick(){const P=prep(cv);if(!P)return;const{ctx,w,h}=P;const b=V('beta'),g=1/Math.sqrt(1-b*b),u=Math.min(w,h)/10.5,cx=w/2,cy=h/2+10;
+  const X=(x,t)=>({x:cx+x*u,y:cy-t*u});
+  // cones
+  ctx.fillStyle='rgba(46,230,184,.06)';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+6*u,cy-6*u);ctx.lineTo(cx-6*u,cy-6*u);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+6*u,cy+6*u);ctx.lineTo(cx-6*u,cy+6*u);ctx.closePath();ctx.fill();
+  for(let k=-6;k<=6;k++){line(ctx,X(k,-6),X(k,6),'rgba(242,235,221,.05)',1);line(ctx,X(-6,k),X(6,k),'rgba(242,235,221,.05)',1)}
+  // S' grid
+  for(let k=-6;k<=6;k++){const a={x:g*k,t:g*b*k},c={x:g*b*k,t:g*k};
+    line(ctx,X(a.x-10*b,a.t-10),X(a.x+10*b,a.t+10),'rgba(217,245,107,.10)',1);line(ctx,X(c.x-10,c.t-10*b),X(c.x+10,c.t+10*b),'rgba(217,245,107,.10)',1)}
+  line(ctx,X(-6,-6),X(6,6),'rgba(242,235,221,.45)',1.5,[5,5]);line(ctx,X(-6,6),X(6,-6),'rgba(242,235,221,.45)',1.5,[5,5]);txt(ctx,'light',X(4.9,5.2).x,X(4.9,5.2).y,COL.mut,MONO(500,10),'center',false);
+  arrow(ctx,X(-5.8,0),X(5.8,0),COL.cream,1.6,9);arrow(ctx,X(0,-5.4),X(0,5.4),COL.cream,1.6,9);txt(ctx,'x',X(5.8,0).x-6,X(5.8,0).y-10,COL.cream,MONO(700,13));txt(ctx,'ct',X(0,5.4).x+10,X(0,5.4).y+10,COL.cream,MONO(700,13));
+  arrow(ctx,X(-5.5*g,-5.5*g*b),X(5.5*g,5.5*g*b),COL.lime,2,10);arrow(ctx,X(-5.2*g*b,-5.2*g),X(5.2*g*b,5.2*g),COL.lime,2,10);
+  const lx=X(5.5*g,5.5*g*b),lt=X(5.2*g*b,5.2*g);txt(ctx,'x′',lx.x-4,lx.y-10,COL.lime,MONO(700,13));txt(ctx,'ct′',lt.x+10,lt.y+8,COL.lime,MONO(700,13));
+  // event
+  const E=ev,s2=E.x*E.x-E.t*E.t,xp=g*(E.x-b*E.t),tp=g*(E.t-b*E.x),s2p=xp*xp-tp*tp;
+  if(Math.abs(s2)>1e-3){ctx.strokeStyle=COL.rose;ctx.lineWidth=2;ctx.beginPath();const a=Math.sqrt(Math.abs(s2));for(let i=-30;i<=30;i++){const q=i/10,p=s2<0?X(a*Math.sinh(q)*Math.sign(1),Math.sign(E.t||1)*a*Math.cosh(q)):X(Math.sign(E.x||1)*a*Math.cosh(q),a*Math.sinh(q));i===-30?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y)}ctx.stroke()}
+  const P0=X(E.x,E.t);line(ctx,P0,X(E.x,0),'rgba(242,235,221,.5)',1,[3,4]);line(ctx,P0,X(0,E.t),'rgba(242,235,221,.5)',1,[3,4]);
+  // projection on S' axes (parallel to the other axis)
+  line(ctx,P0,X(xp*g,xp*g*b),'rgba(217,245,107,.7)',1.2,[3,4]);line(ctx,P0,X(tp*g*b,tp*g),'rgba(217,245,107,.7)',1.2,[3,4]);
+  ctx.shadowColor=COL.rose;ctx.shadowBlur=14;dot(ctx,P0,8,COL.rose,COL.cream);ctx.shadowBlur=0;txt(ctx,'event P',P0.x+12,P0.y-10,COL.rose,MONO(700,12));
+  setT('s15g',f(g,4));setT('s15s',f(s2,4)+' → '+f(s2p,4));setT('s15e',`(${f(E.x)}, ${f(E.t)})`);setT('s15p',`(${f(xp)}, ${f(tp)})`);
+  setT('s15c',Math.abs(s2)<.02?'light-like (null)':(s2<0?`time-like · τ = ${f(Math.sqrt(-s2),3)}`:`space-like · σ = ${f(Math.sqrt(s2),3)}`));
+  txt(ctx,'invariant:  x² − (ct)² = x′² − (ct′)²',24,28,COL.lime,MONO(700,12));
+}})})();
+
+/* ================= s16 orbits in n dimensions ================= */
+(()=>{bindSliders(['oPert'],2);let n=3;const sim={x:1,y:0,vx:0,vy:1,t:0,tr:[],st:'orbiting'};
+const FL={2:'1/r',3:'1/r²',4:'1/r³',5:'1/r⁴'};
+function reset(){const d=V('oPert');sim.x=1;sim.y=0;sim.vx=d;sim.vy=1;sim.t=0;sim.tr=[];sim.st='orbiting';setT('s16f',FL[n]);setT('s16st','orbiting')}
+btnGroup('.s16n',b=>{n=+b.dataset.n;reset()});$('#oPert').addEventListener('input',reset);$('#s16rs').addEventListener('click',reset);
+const acc=(x,y)=>{const r=Math.hypot(x,y),k=-1/Math.pow(r,n);return[k*x,k*y]};
+function step(h){const f1=acc(sim.x,sim.y),k1=[sim.vx,sim.vy,f1[0],f1[1]];
+  const s2=[sim.x+h/2*k1[0],sim.y+h/2*k1[1]],f2=acc(...s2),k2=[sim.vx+h/2*k1[2],sim.vy+h/2*k1[3],f2[0],f2[1]];
+  const s3=[sim.x+h/2*k2[0],sim.y+h/2*k2[1]],f3=acc(...s3),k3=[sim.vx+h/2*k2[2],sim.vy+h/2*k2[3],f3[0],f3[1]];
+  const s4=[sim.x+h*k3[0],sim.y+h*k3[1]],f4=acc(...s4),k4=[sim.vx+h*k3[2],sim.vy+h*k3[3],f4[0],f4[1]];
+  sim.x+=h/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);sim.y+=h/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);sim.vx+=h/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2]);sim.vy+=h/6*(k1[3]+2*k2[3]+2*k3[3]+k4[3]);sim.t+=h}
+reg('s16',{enter(){reset()},tick(ms,dt){const P=prep($('#c16'));if(!P)return;const{ctx,w,h}=P;
+  if(sim.st==='orbiting'){const steps=clamp(Math.round(dt*60*8),3,16);for(let i=0;i<steps&&sim.st==='orbiting';i++){const r=Math.hypot(sim.x,sim.y);step(.004*Math.min(1,r));
+    if(r<.03){sim.st='plunged into the centre'}else if(r>7){sim.st='escaped to infinity'}else if(sim.t>45)sim.st='bounded (stable)'}
+    sim.tr.push([sim.x,sim.y]);if(sim.tr.length>900)sim.tr.shift();
+    setT('s16st',sim.st==='orbiting'||sim.st==='bounded (stable)'?'bounded ✓':sim.st.split(' ')[0]+(sim.st[0]==='p'?' ✗':' ✗'))}
+  const S=Math.min(w,h)/5.4,cx=w/2,cy=h/2;
+  ctx.strokeStyle='rgba(242,235,221,.22)';ctx.setLineDash([4,5]);ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(cx,cy,S,0,TAU);ctx.stroke();ctx.setLineDash([]);
+  const col=sim.st.startsWith('p')||sim.st.startsWith('e')?COL.rose:COL.lime;
+  ctx.beginPath();sim.tr.forEach((q,i)=>{const X=cx+q[0]*S,Y=cy-q[1]*S;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.strokeStyle=col;ctx.lineWidth=2;ctx.globalAlpha=.8;ctx.stroke();ctx.globalAlpha=1;
+  const px=cx+sim.x*S,py=cy-sim.y*S;ctx.shadowColor='#D9F56B';ctx.shadowBlur=18;dot(ctx,{x:cx,y:cy},9,'#ffe27a');ctx.shadowBlur=0;
+  if(sim.st!=='plunged into the centre'&&Math.hypot(sim.x,sim.y)<7&&Math.abs(px-cx)<w*2)dot(ctx,{x:clamp(px,-20,w+20),y:clamp(py,-20,h+20)},6,COL.teal,COL.cream);
+  txt(ctx,`n = ${n} space dimensions · F = 1/r^${n-1} · initial circular orbit r = 1, speed 1, radial kick δ = ${f(V('oPert'),2)}`,20,26,COL.lime,MONO(700,11.5));
+  txt(ctx,'status: '+sim.st+'   (t = '+f(sim.t,1)+')',20,h-14,COL.mut,MONO(600,12),'left',false);
+}})})();
+
+/* ================= s17 Kaluza–Klein ================= */
+(()=>{bindSliders(['kR','kP'],1);const HC=1.97327e-16;
+reg('s17',{tick(ms){const P=prep($('#c17'));if(!P)return;const{ctx,w,h}=P;const lr=V('kR'),lp=V('kP'),R=10**lr,lam=10**lp,E1=HC/R;
+  const circ=TAU*R,is1D=lam>circ;
+  setT('s17R',R.toExponential(1)+' m');setT('s17E',E1.toExponential(2)+' GeV');setT('s17d',is1D?'1D (line)':'2D (cylinder)');setT('s17c',E1<1.4e4?'within reach':'beyond reach');
+  const m=v=>(v+35)/32;const rad=10+m(lr)*56,probe=10+m(lp)*56;
+  txt(ctx,'A WORLD  =  LINE × CIRCLE   (not to scale — log mapping)',24,26,COL.lime,MONO(700,12));
+  const y0=h*.36,x0=90,x1=w-60;
+  // tube
+  const g=ctx.createLinearGradient(0,y0-rad,0,y0+rad);g.addColorStop(0,'rgba(46,230,184,.55)');g.addColorStop(.5,'rgba(217,245,107,.22)');g.addColorStop(1,'rgba(46,230,184,.55)');
+  ctx.fillStyle=g;ctx.fillRect(x0,y0-rad,x1-x0,rad*2);ctx.strokeStyle=COL.teal;ctx.lineWidth=2;ctx.strokeRect(x0,y0-rad,x1-x0,rad*2);
+  for(let i=0;i<=14;i++){const x=x0+i*(x1-x0)/14;ctx.strokeStyle='rgba(217,245,107,.25)';ctx.beginPath();ctx.ellipse(x,y0,rad*.28,rad,0,0,TAU);ctx.stroke()}
+  ctx.strokeStyle=COL.lime;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x0,y0,rad*.28,rad,0,0,TAU);ctx.stroke();txt(ctx,'R',x0-20,y0-rad-6,COL.lime,MONO(700,13),'center');
+  // probe
+  const px=x0+(x1-x0)*(.55+.1*Math.sin(ms*.001));ctx.strokeStyle=is1D?COL.rose:COL.sky;ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.beginPath();ctx.ellipse(px,y0,Math.max(probe*.28,4),probe,0,0,TAU);ctx.stroke();ctx.setLineDash([]);
+  txt(ctx,'probe λ',px,y0+Math.max(probe,rad)+18,is1D?COL.rose:COL.sky,MONO(700,11),'center');
+  txt(ctx,is1D?'probe is larger than the circumference 2πR → the circle is invisible: the world looks 1-dimensional':'probe resolves the circle → the extra dimension is visible',w/2,y0+rad+46,is1D?COL.rose:COL.lime,MONO(600,11.5),'center');
+  // KK tower
+  const ty=h*.64,tb=h-40,bx=90,bwid=(w-180)/5;txt(ctx,'KARUZA–KLEIN TOWER   mₖc² = k · ħc/R',24,ty-14,COL.lime,MONO(700,12).replace('KARUZA','KALUZA'));
+  for(let k=1;k<=5;k++){const x=bx+(k-1)*bwid+8,hh=(tb-ty)*k/5,E=k*E1,ok=E<1.4e4;ctx.fillStyle=ok?COL.lime:'rgba(46,230,184,.4)';ctx.fillRect(x,tb-hh,bwid-24,hh);
+    txt(ctx,'k='+k,x+(bwid-24)/2,tb+16,COL.mut,MONO(600,10.5),'center',false);txt(ctx,E.toExponential(1)+' GeV',x+(bwid-24)/2,tb-hh-8,ok?COL.lime:COL.cream,MONO(700,10.5),'center')}
+}})})();
+
+/* ================= s19 quaternions ================= */
+(()=>{const cam={yaw:.7,pitch:.45,drag:false};dragCam($('#c19'),cam);bindSliders(['qa','qb','qc'],2);bindSliders(['qt'],0);let spin=true;
+$('#s19spin').addEventListener('click',()=>{spin=!spin;$('#s19spin').classList.toggle('on',spin)});
+const CUBE=[];for(let i=0;i<8;i++)CUBE.push([i&1?1:-1,i&2?1:-1,i&4?1:-1]);const CE=[];for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const d=i^j;if(!(d&(d-1)))CE.push([i,j])}
+function Rq(q){const[w,x,y,z]=q;return[[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]]}
+function Rod(n,t){const[x,y,z]=n,K=[[0,-z,y],[z,0,-x],[-y,x,0]],c=Math.cos(t),s=Math.sin(t),R=[[1,0,0],[0,1,0],[0,0,1]];
+  const K2=K.map(r=>[0,1,2].map(j=>r[0]*K[0][j]+r[1]*K[1][j]+r[2]*K[2][j]));return R.map((r,i)=>r.map((v,j)=>v+s*K[i][j]+(1-c)*K2[i][j]))}
+reg('s19',{tick(ms,dt){const P=prep($('#c19'));if(!P)return;const{ctx,w,h}=P;
+  if(spin&&!cam.drag){let v=V('qt')+dt*40;if(v>180)v-=360;setSlider('qt',Math.round(v),0);cam.yaw+=dt*.1}
+  let n=[V('qa'),V('qb'),V('qc')],nl=Math.hypot(...n);if(nl<1e-9){n=[0,0,1];nl=1}n=n.map(a=>a/nl);const th=V('qt')*DEG;
+  const q=[Math.cos(th/2),...n.map(a=>a*Math.sin(th/2))],R=Rq(q),RR=Rod(n,th);let err=0;for(let i=0;i<3;i++)for(let j=0;j<3;j++)err=Math.max(err,Math.abs(R[i][j]-RR[i][j]));
+  setT('s19q',`(${q.map(a=>f(a,2)).join(', ')})`);setT('s19n',f(Math.hypot(...q),6));setT('s19e',err.toExponential(1));setT('s19d',f(det3(R[0][0],R[0][1],R[0][2],R[1][0],R[1][1],R[1][2],R[2][0],R[2][1],R[2][2]),6));
+  const S=Math.min(w,h)/3.3,cx=w/2,cy=h/2;const app=v=>[0,1,2].map(i=>R[i][0]*v[0]+R[i][1]*v[1]+R[i][2]*v[2]);
+  const A=proj3([-1.9*n[0],-1.9*n[1],-1.9*n[2]],cam,S,cx,cy),B=proj3(n.map(a=>a*1.9),cam,S,cx,cy);line(ctx,A,B,COL.rose,2,[6,5]);txt(ctx,'axis n̂',B.x+8,B.y-6,COL.rose,MONO(700,11));
+  for(const[a,b]of CE)line(ctx,proj3(CUBE[a],cam,S,cx,cy),proj3(CUBE[b],cam,S,cx,cy),'rgba(242,235,221,.22)',1.4);
+  const pr=CUBE.map(v=>proj3(app(v),cam,S,cx,cy));for(const[a,b]of CE)line(ctx,pr[a],pr[b],COL.lime,2.6);pr.forEach(p=>dot(ctx,p,3.6,COL.teal));
+  txt(ctx,'grey = original cube · lime = rotated by q',24,28,COL.mut,MONO(600,11.5),'left',false);
+  txt(ctx,`R_q = [ ${R.map(r=>r.map(v=>f(v,2)).join(' ')).join(' | ')} ]`,24,h-14,COL.mut,MONO(500,10.5),'left',false);
+}})})();
+
+/* ================= s20 mirror flip ================= */
+(()=>{bindSliders(['mf'],0);let play=true,ph=0;$('#s20play').addEventListener('click',()=>{play=!play;$('#s20play').classList.toggle('on',play)});$('#mf').addEventListener('input',()=>{play=false;$('#s20play').classList.remove('on')});
+const RECTS=[[-.55,-1,-.25,1],[-.55,.68,.55,1],[-.55,.08,.3,.38]];
+reg('s20',{tick(ms,dt){const P=prep($('#c20'));if(!P)return;const{ctx,w,h}=P;
+  if(play){ph+=dt*.5;setSlider('mf',Math.round((1-Math.cos(ph))/2*180),0)}
+  const phi=V('mf')*DEG,c=Math.cos(phi),s=Math.sin(phi),S=Math.min(w/3.6,h/2.9),cx=w/2,cy=h/2-8;
+  setT('s20a',Math.abs(c)<.02?'≈ 0':(c>0?'+':'−'));setT('s20o',Math.abs(c)<.02?'edge-on':(c>0?'original':'mirror image'));
+  const draw=(ox,k,fill,stroke,al)=>{RECTS.forEach(r=>{const pts=[[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]].map(([x,y])=>({x:ox+x*k.c*S*(1/(1+(x*k.s)*.12)),y:cy-y*S}));
+    ctx.globalAlpha=al;ctx.fillStyle=fill;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1})};
+  draw(cx-w*.3,{c:1,s:0},'rgba(242,235,221,.15)','rgba(242,235,221,.45)',1);draw(cx+w*.3,{c:-1,s:0},'rgba(46,230,184,.15)','rgba(46,230,184,.5)',1);
+  txt(ctx,'start',cx-w*.3,cy+S*1.35,COL.mut,MONO(600,11),'center',false);txt(ctx,'target: mirror image',cx+w*.3,cy+S*1.35,COL.teal,MONO(600,11),'center',false);
+  line(ctx,{x:cx,y:cy-S*1.2},{x:cx,y:cy+S*1.2},COL.rose,1.5,[5,5]);txt(ctx,'axis',cx+8,cy-S*1.15,COL.rose,MONO(600,10.5));
+  draw(cx,{c,s},c>=0?'rgba(217,245,107,.35)':'rgba(46,230,184,.4)',c>=0?COL.lime:COL.teal,1);
+  txt(ctx,'a 2D shape (F) rotated through the 3rd dimension',24,28,COL.lime,MONO(700,12));
+  txt(ctx,'Flatland cannot do this · in 3D it is one half-turn · by analogy a 3D hand needs a half-turn through the 4th dimension',24,h-14,COL.mut,MONO(500,10.5),'left',false);
+}})})();
+
+/* ================= wiring ================= */
+buildVoices('vg1','vd1',VOICES1);buildVoices('vg2','vd2',VOICES2);
+$$('.chap').forEach(c=>c.addEventListener('click',()=>go(+c.dataset.go-1)));
+$$('.flip').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('on')));
+$('#b-prev').onclick=prevS;$('#b-next').onclick=next;
+$('#b-notes').onclick=()=>{const n=$('#notes');n.hidden=!n.hidden;$('#b-notes').classList.toggle('on',!n.hidden);document.body.classList.toggle('pin',!n.hidden)};
+$('#b-full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$$('#ui button').forEach(b=>b.addEventListener('click',()=>b.blur()));
+$$('input[type=range]').forEach(el=>el.addEventListener('change',()=>el.blur()));
+addEventListener('keydown',e=>{
+  const t=e.target;if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+  if(['ArrowRight','ArrowDown','PageDown',' '].includes(k)){e.preventDefault();next()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prevS()}
+  else if(k==='Home')go(0);else if(k==='End')go(N-1);else if(k==='n'||k==='N')$('#b-notes').click();else if(k==='f'||k==='F')$('#b-full').click();
+});
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(/^(CANVAS|INPUT|BUTTON)$/.test(e.target.tagName))return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.4)dx<0?next():prevS()},{passive:true});
+addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(n)go(n-1)});
+go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+requestAnimationFrame(frame);
+
+</script>
+<script>
+/* ================= sound: ambient music + effects (synthesised with Web Audio, no files) ================= */
+(()=>{
+const AC=window.AudioContext||window.webkitAudioContext;
+const bM=$('#b-music'),bS=$('#b-sfx'),vol=$('#b-vol');
+if(!AC){bM.hidden=bS.hidden=vol.hidden=true;return}
+const store={get(k,d){try{const v=localStorage.getItem('angsnd.'+k);return v===null?d:+v}catch(e){return d}},set(k,v){try{localStorage.setItem('angsnd.'+k,v)}catch(e){}}};
+let musicOn=!!store.get('music',1),sfxOn=!!store.get('sfx',1),level=store.get('vol',60);
+let ac=null,master,musicBus,sfxBus,verb,an,timer=null,nextChord=0,step=0;
+const hz=m=>440*Math.pow(2,(m-69)/12);
+const paint=()=>{bM.classList.toggle('on',musicOn);bS.classList.toggle('on',sfxOn);bM.setAttribute('aria-pressed',musicOn);bS.setAttribute('aria-pressed',sfxOn)};
+const masterGain=()=>Math.pow(level/100,1.6)*1.6;
+function init(){
+  if(ac)return;
+  ac=new AC();
+  const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;
+  an=ac.createAnalyser();master=ac.createGain();master.gain.value=masterGain();
+  master.connect(comp);comp.connect(an);an.connect(ac.destination);
+  musicBus=ac.createGain();musicBus.gain.value=0;sfxBus=ac.createGain();sfxBus.gain.value=.55;
+  musicBus.connect(master);sfxBus.connect(master);
+  verb=ac.createConvolver();const len=ac.sampleRate*3.5|0,buf=ac.createBuffer(2,len,ac.sampleRate);
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+  verb.buffer=buf;const wet=ac.createGain();wet.gain.value=.35;verb.connect(wet);wet.connect(master);
+  musicBus.connect(verb);
+  if(musicOn)startMusic();
+}
+/* one enveloped oscillator */
+function tone(o){
+  const t=o.t||ac.currentTime,osc=ac.createOscillator(),g=ac.createGain(),a=o.a||.005,d=o.d||.12;
+  osc.type=o.type||'sine';osc.frequency.setValueAtTime(o.f,t);if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t+d);
+  if(o.detune)osc.detune.value=o.detune;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(o.g||.2,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d);
+  let out=osc;if(o.lp){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;osc.connect(fl);out=fl}
+  out.connect(g);g.connect(o.bus||sfxBus);if(o.rv){const s=ac.createGain();s.gain.value=o.rv;g.connect(s);s.connect(verb)}
+  osc.start(t);osc.stop(t+a+d+.05);
+}
+/* music: slow D-major/lydian pads with sparse bells */
+const CHORDS=[[50,57,61,66,69],[47,54,57,62,66],[43,50,54,59,66],[45,52,56,61,64]];
+const BELLS=[74,76,78,81,83,85,88];
+const BAR=8;
+function chord(t){
+  const c=CHORDS[step++%CHORDS.length];
+  c.forEach((m,i)=>{[-6,6].forEach(dt=>tone({t,f:hz(m),detune:dt,type:i?'triangle':'sine',a:3,d:BAR-.5,g:i?.028:.07,lp:1100,bus:musicBus}))});
+  for(let k=0;k<3;k++)if(Math.random()<.75)tone({t:t+1+k*2.2+Math.random(),f:hz(BELLS[Math.random()*BELLS.length|0]),a:.02,d:2.8,g:.022,bus:musicBus});
+}
+function schedule(){
+  if(nextChord<ac.currentTime)nextChord=ac.currentTime+.1;
+  while(nextChord<ac.currentTime+2){chord(nextChord);nextChord+=BAR}
+}
+function fade(to,s){const p=musicBus.gain;p.cancelScheduledValues(ac.currentTime);p.setValueAtTime(p.value,ac.currentTime);p.linearRampToValueAtTime(to,ac.currentTime+s)}
+let stopT=null;
+function startMusic(){clearTimeout(stopT);fade(.8,2.5);if(!timer){nextChord=0;schedule();timer=setInterval(schedule,500)}}
+function stopMusic(){fade(0,.8);clearTimeout(stopT);stopT=setTimeout(()=>{clearInterval(timer);timer=null},900)}
+/* effects */
+const last={};
+function sfx(name,x){
+  if(!ac||!sfxOn||ac.state!=='running')return;
+  const now=performance.now();if(now-(last[name]||0)<45)return;last[name]=now;
+  const t=ac.currentTime;
+  if(name==='slide'){const up=x>=0;tone({f:up?260:520,to:up?520:260,d:.32,a:.05,g:.09,type:'triangle',lp:1800,rv:.5});tone({t:t+.09,f:up?880:660,d:.5,g:.045,rv:.8})}
+  else if(name==='click'){tone({f:720,to:520,d:.07,g:.13,type:'triangle'})}
+  else if(name==='tick'){tone({f:500+900*x,d:.035,g:.06})}
+  else if(name==='flip'){tone({f:330,to:660,d:.18,g:.1,type:'triangle',rv:.4});tone({t:t+.12,f:990,d:.25,g:.05,rv:.6})}
+  else if(name==='grow'){[0,4,7,12].slice(0,x+1).forEach((n,i)=>tone({t:t+i*.07,f:hz(69+n),d:.3,g:.07,rv:.6}))}
+  else if(name==='ok'){[76,83].forEach((m,i)=>tone({t:t+i*.1,f:hz(m),d:.5,g:.07,rv:.7}))}
+  else if(name==='fall'){tone({f:420,to:70,d:.7,g:.14,type:'sawtooth',lp:900,rv:.5})}
+  else if(name==='escape'){tone({f:300,to:1500,d:.8,g:.08,rv:.8})}
+}
+/* browsers only allow audio after a user gesture */
+function unlock(){init();if(ac.state==='suspended'&&!document.hidden)ac.resume()}
+['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,unlock,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?ac.suspend():ac.resume()});
+
+/* slide changes */
+const baseGo=go;
+go=function(n){const before=cur;baseGo(n);if(cur!==before&&before>=0)setTimeout(()=>sfx('slide',cur-before),0)};
+/* buttons, cards, sliders */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button,.flip,.vc,.chap,.dot');if(!el||el===bM||el===bS||el.id==='b-prev'||el.id==='b-next'||el.matches('.chap'))return;
+  if(el.matches('.flip'))sfx('flip');
+  else if(el.matches('.s3n'))sfx('grow',Math.min(3,+el.dataset.n));
+  else sfx('click');
+},true);
+document.addEventListener('input',e=>{const el=e.target;if(el.type!=='range'||el===vol)return;const lo=+el.min||0,hi=+el.max||100;sfx('tick',(el.value-lo)/(hi-lo||1))},true);
+/* orbit outcome on the n-dimensions slide */
+const st=$('#s16st');
+if(st)new MutationObserver(()=>{const s=st.textContent;if(!s.includes('✗'))return;sfx(s.startsWith('escaped')?'escape':'fall')}).observe(st,{childList:true,characterData:true,subtree:true});
+
+/* controls */
+function toggleMusic(){const fresh=!ac;init();if(!fresh){musicOn=!musicOn;musicOn?startMusic():stopMusic()}else if(!musicOn){musicOn=true;startMusic()}store.set('music',+musicOn);paint()}
+function toggleSfx(){unlock();sfxOn=!sfxOn;store.set('sfx',+sfxOn);paint();if(sfxOn)setTimeout(()=>sfx('ok'),60)}
+bM.onclick=()=>{toggleMusic();bM.blur()};bS.onclick=()=>{toggleSfx();bS.blur()};
+vol.value=level;
+vol.addEventListener('input',()=>{level=+vol.value;store.set('vol',level);unlock();master.gain.setTargetAtTime(masterGain(),ac.currentTime,.05)});
+vol.addEventListener('change',()=>vol.blur());
+/* M on the first press starts the music instead of muting it */
+let wasLocked=true;
+addEventListener('keydown',e=>{
+  const fresh=wasLocked;wasLocked=false;
+  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+  if(e.code==='KeyM'){if(fresh&&musicOn)return;toggleMusic()}else if(e.code==='KeyS')toggleSfx();
+});
+addEventListener('pointerdown',e=>{if(e.target!==bM)wasLocked=false},true);
+bM.addEventListener('click',()=>{wasLocked=false});
+/* first click on the Music button: keep it on */
+bM.addEventListener('pointerdown',()=>{if(wasLocked&&musicOn)bM.dataset.first='1'});
+const tm=bM.onclick;bM.onclick=()=>{if(bM.dataset.first){delete bM.dataset.first;bM.blur();return}tm()};
+paint();
+window.__snd={get ac(){return ac},get an(){return an},get musicOn(){return musicOn},get sfxOn(){return sfxOn},sfx};
+})();
+</script>
+</body>
+</html>
